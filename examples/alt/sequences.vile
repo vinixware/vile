@@ -1,0 +1,13 @@
+numbers := [1,2,3,4]
+write(vector-map(fn(x){x*x},numbers))
+newline()
+
+vector-copy!(numbers,1,numbers,0,3)
+write(numbers)
+newline()
+
+write(string-copy("aλ😀z",1,3))
+newline()
+
+write(member("B",list("a","b","c"),string-ci=?))
+newline()

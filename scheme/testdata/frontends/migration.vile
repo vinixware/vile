@@ -1,0 +1,13 @@
+import((scheme,base),(vile,goops))
+define-class(parcel,(),(weight,#:init-value,7))
+method_class := class-of(car(generic-function-methods(change-class)))
+define-class(priced,(method_class,),weight)
+box := make(parcel)
+alias := box
+change-class(box,priced)
+slot-set!(alias,quote(specializers),list(class-of(2)))
+slot-set!(box,quote(procedure),fn(count){slot-ref(alias,quote(weight))*count})
+price := make-generic()
+add-method!(price,alias)
+duplicate := shallow-clone(price)
+list(eq?(alias,box),is-a?(box,method_class),duplicate(2),eq?(box,car(generic-function-methods(duplicate))))

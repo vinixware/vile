@@ -1,0 +1,10 @@
+(define (make-counter) (let ((n 0)) (lambda () (set! n (+ n 1)) n)))
+(define (benchmark seed)
+ (let ((counter (make-counter)))
+  (let loop ((n (+ 2000 seed)) (acc 0))
+   (if (= n 0) acc (loop (- n 1) (+ acc (counter)))))))
+(define (run-batch count)
+  (let loop ((left count) (seed 0))
+    (if (= left 0) 2001000
+        (if (= (benchmark seed) (if (= seed 0) 2001000 (if (= seed 1) 2003001 (if (= seed 2) 2005003 2007006))))
+            (loop (- left 1) (if (= seed 3) 0 (+ seed 1))) #f))))

@@ -1,0 +1,7 @@
+; The same Scheme tail call, written with calls and optional infix arithmetic.
+sum-loop(n, acc) := {
+  if(n == 0, acc, sum-loop(n - 1, acc + n))
+}
+
+display([sum-loop(100000, 0), 3 + 2 * 4])
+newline()

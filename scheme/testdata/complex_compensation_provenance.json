@@ -1,0 +1,20 @@
+{
+  "oracle": "Python stdlib Fraction.from_float, exact rational arithmetic then float rounding; no Vile/C output expectations",
+  "seed": "0xF4A53",
+  "sum_cases": 12385,
+  "original_probe_cases": 12368,
+  "counts": {
+    "zero": 4,
+    "existing_tiny_product_guard": 9644,
+    "near_residual_risk": 7491,
+    "risk_without_existing_guard": 0,
+    "inclusive_guard": 5
+  },
+  "files": {
+    "complex_compensation.tsv": {
+      "bytes": 2216147,
+      "sha256": "58a5d32bd46f0533e57e08fac274c7282d75151d032408274e8ef7407b592417"
+    }
+  },
+  "tolerance": "component absolute error <=4e-13*abs(expected)+8*minimum_subnormal; not a correct-rounding promise"
+}

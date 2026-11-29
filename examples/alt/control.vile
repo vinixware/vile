@@ -1,0 +1,31 @@
+list-of-squares(n) := {
+  res := list()
+  i := n
+  while i >= 0 {
+    res = cons(i * i, res)
+    i = i - 1
+  }
+  res
+}
+
+sign(n) := {
+  if n < 0 {
+    "negative"
+  } else if n == 0 {
+    "zero"
+  } else {
+    "positive"
+  }
+}
+
+print(n) := {
+  display(n)
+  newline()
+}
+
+print(list-of-squares(4))
+xs := [[1, 2], [3, 4]]
+xs[1][0] = 42
+print(xs)
+print(map(fn(x) { x * x }, list(1, 2, 3)))
+print(sign(0))

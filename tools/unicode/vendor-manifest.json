@@ -1,0 +1,199 @@
+{
+  "policy": "Unmodified pinned runtime sources. Normal builds compile the private amalgamation shim offline; generation tools/raw UCD fixtures are accounted separately.",
+  "unicode_version": "17.0.0",
+  "upstreams": {
+    "utf8proc": {
+      "release": "v2.11.0",
+      "url": "https://github.com/JuliaStrings/utf8proc/tree/v2.11.0",
+      "license": "MIT/expat plus bundled Unicode data license",
+      "runtime_c_units": 1
+    },
+    "libgrapheme": {
+      "release": "3.0.0",
+      "url": "https://dl.suckless.org/libgrapheme/libgrapheme-3.0.0.tar.gz",
+      "archive_sha256": "32585af73dda62fbcc0fed14f199aa1bc988ad01dad0bfbd06cf175d9cf3d68c",
+      "license": "ISC plus bundled Unicode data license",
+      "runtime_c_units": 4
+    }
+  },
+  "files": [
+    {
+      "upstream": "utf8proc-2.11.0",
+      "relative_path": "utf8proc.c",
+      "bytes": 32688,
+      "sha256": "b0df763ea34c8cceac9730ec20e8795c336bf21a3b4f7d2e56b88b07601f5b3d",
+      "kind": "source-or-header"
+    },
+    {
+      "upstream": "utf8proc-2.11.0",
+      "relative_path": "utf8proc.h",
+      "bytes": 33793,
+      "sha256": "3ec0d5c70b1171b236815a437b319163e6ada1570f4f9115bbdc497075b1b014",
+      "kind": "source-or-header"
+    },
+    {
+      "upstream": "utf8proc-2.11.0",
+      "relative_path": "utf8proc_data.c",
+      "bytes": 2360214,
+      "sha256": "950e549dbfc853c4304425f3af1875e72fa9fc9697c273c763400c2da4e380a7",
+      "kind": "generated-table"
+    },
+    {
+      "upstream": "utf8proc-2.11.0",
+      "relative_path": "LICENSE.md",
+      "bytes": 5125,
+      "sha256": "3b510150d34f248a221bb88e1d811238d6c6c18b51231822c42974c39bb07256",
+      "kind": "license"
+    },
+    {
+      "upstream": "libgrapheme-3.0.0",
+      "relative_path": "grapheme.h",
+      "bytes": 2782,
+      "sha256": "589a50218626fc1b4dad430664eb31dda3c237136b8199715e90543f87159132",
+      "kind": "source-or-header"
+    },
+    {
+      "upstream": "libgrapheme-3.0.0",
+      "relative_path": "src/case.c",
+      "bytes": 12993,
+      "sha256": "c1ad5af766f7059cc7dabafef68153aa4003d6f10a8f4a0d0d5e5566073e8c90",
+      "kind": "source-or-header"
+    },
+    {
+      "upstream": "libgrapheme-3.0.0",
+      "relative_path": "src/word.c",
+      "bytes": 8052,
+      "sha256": "5c099cbd3c29d9847c59efd5f7044c24cc3880cf8653f35e78fcbbddb5bec0d2",
+      "kind": "source-or-header"
+    },
+    {
+      "upstream": "libgrapheme-3.0.0",
+      "relative_path": "src/utf8.c",
+      "bytes": 6131,
+      "sha256": "e88950d47465ed3006aa4ce63e9051b4a6fe193998f948700bf596da01e6b837",
+      "kind": "source-or-header"
+    },
+    {
+      "upstream": "libgrapheme-3.0.0",
+      "relative_path": "src/util.c",
+      "bytes": 11480,
+      "sha256": "a13a4f3312d56aa325e8e61b98cd93d6b176cabe1b6fad0495dcc25e85064cdc",
+      "kind": "source-or-header"
+    },
+    {
+      "upstream": "libgrapheme-3.0.0",
+      "relative_path": "src/util.h",
+      "bytes": 3691,
+      "sha256": "16b562df26ea682aabd6a74b2d7d89d0915f6620bb168a7a8237405916e2fe61",
+      "kind": "source-or-header"
+    },
+    {
+      "upstream": "libgrapheme-3.0.0",
+      "relative_path": "gen/types.h",
+      "bytes": 257,
+      "sha256": "693fa272255288ad7878a12e18d5fc72cee62ddec0f8084d40a8d623308df9df",
+      "kind": "source-or-header"
+    },
+    {
+      "upstream": "libgrapheme-3.0.0",
+      "relative_path": "gen/case.h",
+      "bytes": 283914,
+      "sha256": "dbf8a33a26a82694133f2a5f5cf16ef4aebbb1f13609a95713d5f5d6c9eb6457",
+      "kind": "generated-table"
+    },
+    {
+      "upstream": "libgrapheme-3.0.0",
+      "relative_path": "gen/word.h",
+      "bytes": 139070,
+      "sha256": "131e41681086068c8bded88e8bc73550430f8b46e2c53715609e0c08d4d3c2ad",
+      "kind": "generated-table"
+    },
+    {
+      "upstream": "libgrapheme-3.0.0",
+      "relative_path": "LICENSE",
+      "bytes": 760,
+      "sha256": "2665f9170b28064c14a31c1c7a0fa27f3689eaad5498d0adce8781d502425073",
+      "kind": "license"
+    },
+    {
+      "upstream": "libgrapheme-3.0.0",
+      "relative_path": "data/LICENSE",
+      "bytes": 1995,
+      "sha256": "abf84f74dea2812799e1dbef7f0581adf7db244881e4febb8684f441568da0ad",
+      "kind": "license"
+    }
+  ],
+  "totals": {
+    "utf8proc-2.11.0": 2431820,
+    "libgrapheme-3.0.0": 471125
+  },
+  "runtime_vendor_source_bytes": 2902945,
+  "runtime_file_count": 15,
+  "compiled_c_units": 1,
+  "regeneration": {
+    "upstream_command": "make gen/case.h gen/word.h (case/word generators only; no full library/suite/install)",
+    "generator_files": [
+      "gen/case.c",
+      "gen/word.c",
+      "gen/util.c",
+      "gen/util.h",
+      "Makefile",
+      "config.mk"
+    ],
+    "raw_data_files": [
+      "UnicodeData.txt",
+      "SpecialCasing.txt",
+      "DerivedCoreProperties.txt",
+      "WordBreakProperty.txt",
+      "emoji-data.txt"
+    ],
+    "data_identity": {
+      "UnicodeData.txt": "2e1efc1dcb59c575eedf5ccae60f95229f706ee6d031835247d843c11d96470c",
+      "SpecialCasing.txt": "efc25faf19de21b92c1194c111c932e03d2a5eaf18194e33f1156e96de4c9588",
+      "DerivedCoreProperties.txt": "24c7fed1195c482faaefd5c1e7eb821c5ee1fb6de07ecdbaa64b56a99da22c08",
+      "WordBreakProperty.txt": "72274cac1e6b919507db35655c3e175aa27274668a1ece95c28d2069f2ad9852",
+      "emoji-data.txt": "2cb2bb9455cda83e8481541ecf5b6dfda66a3bb89efa3fa7c5297eccf607b72b"
+    },
+    "files": {
+      "gen/case.c": {
+        "sha256": "7bd4378f4db3df8194ab5e6954180b285cb489d2ff6d014ba251ca80731f031b",
+        "bytes": 8442
+      },
+      "gen/word.c": {
+        "sha256": "2bf4b41343e45a6f77e752eb9201d8337c57b7fb679c831ce4d1e3c776235612",
+        "bytes": 3038
+      },
+      "gen/util.c": {
+        "sha256": "a001345882bfbd20634646741890946822e3635c0996a66518d61141a33bf51b",
+        "bytes": 21467
+      },
+      "gen/util.h": {
+        "sha256": "427a2b210e160697c85a1253f65c5a006b11ae1397a0c568a16a1d9d0a0f1359",
+        "bytes": 1961
+      },
+      "Makefile": {
+        "sha256": "a94b7489e045686d5501d6fe2a5d6fe010882fb50353dc95ae107ad5a3b90942",
+        "bytes": 17792
+      },
+      "config.mk": {
+        "sha256": "6382feecc43746bc234343b2d399b95d6ed74d99c8e922c27a30f0d0e6cbda68",
+        "bytes": 945
+      }
+    }
+  },
+  "generated_V_tables_proposal": {
+    "simple_fold_pairs": 1512,
+    "alphabetic_ranges": 761,
+    "white_space_ranges": 10,
+    "decimal_zero_starts": 77,
+    "packed_u32_static_bytes": 18572,
+    "note": "Fixed immutable arrays, no per-VM maps or dynamic global initialization; pair fields are explicitly u32. Actual generated-C sizeof/data audit required at implementation."
+  },
+  "standalone_probe_elf_sections": {
+    "text": 557512,
+    "data": 7752,
+    "bss": 24,
+    "note": "Includes candidate code/data, CRT and probe; not an incremental Vile binary-size or resident-memory measurement."
+  },
+  "upstream_c_sources": 5
+}

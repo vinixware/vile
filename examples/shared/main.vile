@@ -1,0 +1,10 @@
+tail:=list(2,3)
+rows:=list(cons(1,tail),tail)
+write(rows)
+newline()
+write-shared(rows)
+newline()
+ring:=['start,#f]
+ring[1]=ring
+write(ring)
+newline()

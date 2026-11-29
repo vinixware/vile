@@ -1,0 +1,5 @@
+(load (string-append wm-fixture-root "/rules.scm"))
+(load (string-append wm-fixture-root "/bindings.scm"))
+(load (string-append wm-fixture-root "/policy.scm"))
+(set! wm-config-generation (+ wm-config-generation 1))
+(set! wm-active-keys (wm-installed-keys wm-config-generation))

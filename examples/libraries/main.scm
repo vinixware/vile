@@ -1,0 +1,7 @@
+(import (scheme base) (scheme write) (example state))
+(display (next!))
+(newline)
+(display (next!))
+(newline)
+(display (current))
+(newline)

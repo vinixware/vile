@@ -1,0 +1,19 @@
+; Encode text explicitly, then write and read arbitrary bytes.
+data := string->utf8("λ😀")
+out := open-output-bytevector()
+parameterize((current-output-port(out),), {
+    write-u8(0)
+    write-bytevector(data)
+    write-u8(255)
+})
+captured := get-output-bytevector(out)
+close-port(out)
+write(captured)
+newline()
+
+input := open-input-bytevector(captured)
+display(call-with-port(input, fn(p) {
+    read-u8(p)
+    utf8->string(read-bytevector(6,p))
+}))
+newline()

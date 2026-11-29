@@ -1,0 +1,31 @@
+add := case-lambda(
+  ((x,), x+1),
+  ((x,y), x+y))
+
+letrec*((x(20),y(x+22)), {
+  when(y > 0, {display(y), newline()})
+  unless(#t, {missing})
+})
+display(add(20,22))
+newline()
+display(case(41,((41,),=>,add)))
+newline()
+define-values((first . remaining), values(1,2,3))
+display([first,remaining])
+newline()
+display(let-values((((a,b),values(20,22)),),a+b))
+newline()
+
+countdown(n) := {
+  delay-force(if(n == 0, make-promise(42), countdown(n - 1)))
+}
+p := countdown(10000)
+display([promise?(p), force(p), eq?(p,make-promise(p))])
+newline()
+
+base := make-parameter(10)
+format-number(n) := number->string(n,base())
+display(parameterize((base(2),),{format-number(12)}))
+newline()
+display(base())
+newline()

@@ -1,0 +1,7 @@
+(define tail (list 2 3))
+(define rows (list (cons 1 tail) tail))
+(write rows) (newline)
+(write-shared rows) (newline)
+(define ring (vector 'start #f))
+(vector-set! ring 1 ring)
+(write ring) (newline)

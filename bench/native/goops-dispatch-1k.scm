@@ -1,0 +1,13 @@
+(define-class <bench-base> () (x #:init-value 7))
+(define-class <bench-child> (<bench-base>) (y #:init-value 3))
+(define-method (bench-score (p <bench-base>)) (slot-ref p 'x))
+(define-method (bench-score (p <bench-child>)) (+ (next-method) (slot-ref p 'y)))
+(define bench-object (make <bench-child>))
+(define (benchmark seed)
+ (let loop ((n (+ 1000 seed)) (acc 0))
+  (if (= n 0) acc (loop (- n 1) (+ acc (bench-score bench-object))))))
+(define (run-batch count)
+  (let loop ((left count) (seed 0))
+    (if (= left 0) 10000
+        (if (= (benchmark seed) (if (= seed 0) 10000 (if (= seed 1) 10010 (if (= seed 2) 10020 10030))))
+            (loop (- left 1) (if (= seed 3) 0 (+ seed 1))) #f))))

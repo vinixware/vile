@@ -1,0 +1,8 @@
+define-values((s,r),exact-integer-sqrt(12345))
+display([s,r])
+newline()
+floor-pair:=eval(string->symbol("floor/"),interaction-environment())
+display(call-with-values(fn(){floor-pair(-5,2)},vector))
+newline()
+display([finite?(42),infinite?(string->number("+inf.0"))])
+newline()

@@ -1,0 +1,13 @@
+(define (benchmark seed)
+ (let ((size (+ 512 (* 2 seed))) (limit (+ 4096 seed)))
+  (let ((v (make-bytevector size 0)))
+  (let fill ((n 0))
+   (if (< n limit)
+    (begin (bytevector-u8-set! v (modulo n size) (modulo n 256)) (fill (+ n 1)))))
+  (let sum ((i 0) (acc 0))
+   (if (= i size) acc (sum (+ i 1) (+ acc (bytevector-u8-ref v i))))))))
+(define (run-batch count)
+  (let loop ((left count) (seed 0))
+    (if (= left 0) 65280
+        (if (= (benchmark seed) (if (= seed 0) 65280 (if (= seed 1) 65535 (if (= seed 2) 65790 66045))))
+            (loop (- left 1) (if (= seed 3) 0 (+ seed 1))) #f))))

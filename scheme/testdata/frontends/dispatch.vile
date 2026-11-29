@@ -1,0 +1,9 @@
+import((scheme,base),(vile,goops))
+define-class(parcel,(),(size,#:init-keyword,#:size,#:accessor,parcel-size))
+item := make(parcel,#:size,42)
+absolute := abs
+define-method((abs,(p,parcel)),parcel-size(p))
+dispatch := primitive-generic-generic(absolute)
+selected := compute-applicable-methods(dispatch,list(item))
+call-item := compute-effective-method(dispatch,selected,vector(parcel))
+list(absolute(-7),abs(item),call-item(item),class-name(class-of(absolute)))

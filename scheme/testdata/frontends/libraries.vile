@@ -1,0 +1,26 @@
+define-library((front,state),
+  export(count,bump!,next,literal,token),
+  import((scheme,base)), {
+    count := 0
+    token := 1
+    bump!() := {count=count+1, count}
+    define-syntax(next,syntax-rules((),((_,),bump!())))
+    define-syntax(literal,
+      syntax-rules((token,),((_,token),#t),((_,other),#f)))
+  })
+define-library((front,aliases),
+  export(rename(count,shared),bump!),
+  import(only((front,state),count,bump!)))
+count := 999
+bump! := #f
+token := 1
+import(prefix((front,aliases),a:),
+  rename(except((front,state),count,bump!),(token,renamed-token)))
+first := next()
+second := a:bump!()
+third := next()
+e := environment(quote(only((scheme,base),+)))
+list(first,second,third,a:shared,count,
+  literal(renamed-token),literal(token),
+  eval(quote(+(20,22)),e),
+  cond-expand((and(vile,library((front,state))),quote(present)),(else,quote(missing))))

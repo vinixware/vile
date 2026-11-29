@@ -1,0 +1,52 @@
+{
+  "utf8proc-2.11.0.c": {
+    "url": "https://raw.githubusercontent.com/JuliaStrings/utf8proc/v2.11.0/utf8proc.c",
+    "bytes": 32688,
+    "sha256": "b0df763ea34c8cceac9730ec20e8795c336bf21a3b4f7d2e56b88b07601f5b3d"
+  },
+  "utf8proc-2.11.0.h": {
+    "url": "https://raw.githubusercontent.com/JuliaStrings/utf8proc/v2.11.0/utf8proc.h",
+    "bytes": 33793,
+    "sha256": "3ec0d5c70b1171b236815a437b319163e6ada1570f4f9115bbdc497075b1b014"
+  },
+  "utf8proc-2.11.0-data.c": {
+    "url": "https://raw.githubusercontent.com/JuliaStrings/utf8proc/v2.11.0/utf8proc_data.c",
+    "bytes": 2360214,
+    "sha256": "950e549dbfc853c4304425f3af1875e72fa9fc9697c273c763400c2da4e380a7"
+  },
+  "utf8proc-2.11.0-LICENSE.md": {
+    "url": "https://raw.githubusercontent.com/JuliaStrings/utf8proc/v2.11.0/LICENSE.md",
+    "bytes": 5125,
+    "sha256": "3b510150d34f248a221bb88e1d811238d6c6c18b51231822c42974c39bb07256"
+  },
+  "libgrapheme-3.0.0.tar.gz": {
+    "url": "https://dl.suckless.org/libgrapheme/libgrapheme-3.0.0.tar.gz",
+    "bytes": 2815602,
+    "sha256": "32585af73dda62fbcc0fed14f199aa1bc988ad01dad0bfbd06cf175d9cf3d68c"
+  },
+  "UnicodeData-17.txt": {
+    "url": "https://www.unicode.org/Public/17.0.0/ucd/UnicodeData.txt",
+    "bytes": 2198209,
+    "sha256": "2e1efc1dcb59c575eedf5ccae60f95229f706ee6d031835247d843c11d96470c"
+  },
+  "CaseFolding-17.txt": {
+    "url": "https://www.unicode.org/Public/17.0.0/ucd/CaseFolding.txt",
+    "bytes": 87539,
+    "sha256": "ff8d8fefbf123574205085d6714c36149eb946d717a0c585c27f0f4ef58c4183"
+  },
+  "SpecialCasing-17.txt": {
+    "url": "https://www.unicode.org/Public/17.0.0/ucd/SpecialCasing.txt",
+    "bytes": 17049,
+    "sha256": "efc25faf19de21b92c1194c111c932e03d2a5eaf18194e33f1156e96de4c9588"
+  },
+  "DerivedCoreProperties-17.txt": {
+    "url": "https://www.unicode.org/Public/17.0.0/ucd/DerivedCoreProperties.txt",
+    "bytes": 1134783,
+    "sha256": "24c7fed1195c482faaefd5c1e7eb821c5ee1fb6de07ecdbaa64b56a99da22c08"
+  },
+  "PropList-17.txt": {
+    "url": "https://www.unicode.org/Public/17.0.0/ucd/PropList.txt",
+    "bytes": 145465,
+    "sha256": "130dcddcaadaf071008bdfce1e7743e04fdfbc910886f017d9f9ac931d8c64dd"
+  }
+}

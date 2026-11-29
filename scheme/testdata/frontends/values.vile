@@ -1,0 +1,19 @@
+define-values((top . rest), values(1, 2, 3))
+simultaneous := let((a(10), b(20)),
+  let-values((((a,b), values(b,a)), ((c,), a)), list(a,b,c)))
+sequential := let*-values((((x,), 20), ((get,), fn(){x}), ((x,y), values(21,22))),
+  list(x,y,get()))
+empty := let-values((((), values()),), 42)
+collected := let-values(((all, values(4,5)),), all)
+local := let((), {
+  get() := a+b
+  0
+  define-values((a,b), values(20,22))
+  get()
+})
+sum(n,acc) := {
+  if n == 0 {acc} else {
+    let-values((((next,total), values(n - 1,n+acc)),), sum(next,total))
+  }
+}
+list(top, rest, simultaneous, sequential, empty, collected, local, sum(10000,0))

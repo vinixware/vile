@@ -1,0 +1,12 @@
+(define (benchmark seed)
+ (let ((limit (+ 1000 seed)) (h (make-eqv-hashtable)))
+  (let fill ((n 0))
+   (if (< n limit)
+    (begin (hashtable-set! h (modulo n 256) (+ 1 (hashtable-ref h (modulo n 256) 0))) (fill (+ n 1)))))
+  (let sum ((i 0) (acc 0))
+   (if (= i 256) acc (sum (+ i 1) (+ acc (hashtable-ref h i 0)))))))
+(define (run-batch count)
+  (let loop ((left count) (seed 0))
+    (if (= left 0) 1000
+        (if (= (benchmark seed) (if (= seed 0) 1000 (if (= seed 1) 1001 (if (= seed 2) 1002 1003))))
+            (loop (- left 1) (if (= seed 3) 0 (+ seed 1))) #f))))

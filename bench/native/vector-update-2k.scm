@@ -1,0 +1,12 @@
+(define (benchmark seed)
+ (let ((limit (+ 2000 seed)) (v (make-vector 256 0)))
+  (let fill ((n 0))
+   (if (< n limit)
+    (begin (vector-set! v (modulo n 256) (+ (vector-ref v (modulo n 256)) n)) (fill (+ n 1)))))
+  (let sum ((i 0) (acc 0))
+   (if (= i 256) acc (sum (+ i 1) (+ acc (vector-ref v i)))))))
+(define (run-batch count)
+  (let loop ((left count) (seed 0))
+    (if (= left 0) 1999000
+        (if (= (benchmark seed) (if (= seed 0) 1999000 (if (= seed 1) 2001000 (if (= seed 2) 2003001 2005003))))
+            (loop (- left 1) (if (= seed 3) 0 (+ seed 1))) #f))))

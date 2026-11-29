@@ -1,0 +1,8 @@
+import((scheme, base), (scheme, write), (vile, syntax-case))
+
+define-syntax(identity, fn(form) {
+  syntax-case(form, (), ((_, expression), syntax(expression)))
+})
+
+display(identity(20 + 22))
+newline()

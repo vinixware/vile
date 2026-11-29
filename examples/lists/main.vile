@@ -1,0 +1,12 @@
+numbers:=list(5,2,4,1,3)
+write(list-sort(<,numbers))
+newline()
+call-with-values(fn(){partition(even?,numbers)},fn(yes,no){
+  write([yes,no])
+  newline()
+})
+write(fold-left(+,0,numbers))
+newline()
+rows:=list(list(2,'a),list(1,'b),list(2,'c),list(1,'d))
+write(list-sort(fn(a,b){car(a)<car(b)},rows))
+newline()

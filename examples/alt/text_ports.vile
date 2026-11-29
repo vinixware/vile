@@ -1,0 +1,18 @@
+; Capture output without changing the host's default port.
+out := open-output-string()
+parameterize((current-output-port(out),), {
+    write-string("aλ😀z", current-output-port(), 1, 3)
+    newline()
+})
+display(get-output-string(out))
+
+; Both datums and characters consume the same input cursor.
+input := open-input-string(string-append("20 22", string(#\newline), "last line"))
+display(call-with-port(input, fn(p) {
+    result := read(p) + read(p)
+    read-line(p)
+    display(read-line(p))
+    newline()
+    result
+}))
+newline()

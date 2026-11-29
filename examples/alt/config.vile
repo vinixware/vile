@@ -1,0 +1,8 @@
+; Settings are ordinary Vile bindings.
+app-name := "demo"
+debug := #f
+host := "127.0.0.1"
+port := 8080
+workers := 4
+request-limit := workers * 100
+modules := ["logging", "http"]

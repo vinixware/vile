@@ -1,0 +1,7 @@
+(define numbers (list 5 2 4 1 3))
+(write (list-sort < numbers)) (newline)
+(call-with-values (lambda () (partition even? numbers))
+  (lambda (yes no) (write (vector yes no)) (newline)))
+(write (fold-left + 0 numbers)) (newline)
+(define rows '((2 a) (1 b) (2 c) (1 d)))
+(write (list-sort (lambda (a b) (< (car a) (car b))) rows)) (newline)

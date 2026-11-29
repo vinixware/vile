@@ -1,0 +1,18 @@
+conversions := 0
+p := make-parameter(1,fn(x){conversions=conversions+1, x+10})
+lazy := delay-force(delay(p()))
+choose := case-lambda(((),0),((x,),x),((x,y . rest),list(x,y,rest)))
+define-values((selected-a,selected-b),parameterize((p(32),),{
+  define-values((a,b),values(force(lazy),22))
+  values(a,b)
+}))
+effects := 0
+when(#t,effects=effects+1)
+unless(#f,effects=effects+2)
+when(#f,missing)
+unless(#t,missing)
+forwarded := case(2,((1,2),=>,fn(n){n+40}),(else,0))
+recursive := letrec*((x(20),y(x+22)),y)
+list(call-with-values(fn(){values(selected-a,selected-b)},list),
+  p(),force(lazy),conversions,
+  choose(),choose(42),choose(1,2,3,4),effects,forwarded,recursive)

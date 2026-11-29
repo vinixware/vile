@@ -1,0 +1,22 @@
+{
+  "oracle": "Python Fraction arithmetic and Fraction.from_float products/division; cmath away from cuts; separately composed R5RS inverse formulas including 100-digit Decimal real-cut log/sqrt near branch endpoints",
+  "seed": 12599783,
+  "count": 1566,
+  "categories": {
+    "fraction-pair": 440,
+    "fold-cancellation": 110,
+    "integer-power": 33,
+    "perfect-complex-root": 50,
+    "negative-big-root": 6,
+    "libm-and-r5-cuts": 788,
+    "r5rs-independent-formula": 72,
+    "binary-fraction-division": 26,
+    "binary-fraction-subnormal-product": 5,
+    "complex-power": 35,
+    "former-real-domain-error": 1
+  },
+  "generator_sha256": "03ade1d99d8d537b6a8446800f5b95bc84e6fc9103929885aca580272bc5f21d",
+  "tsv_sha256": "bb502541a3d38096e5484716d5d34986d10c2ece3e344fafe469af30a2d4603d",
+  "inexact_tolerance": "max(abs(expected)*4e-13, eight minimum subnormal f64 units); expected zero cannot hide ordinary cut residues",
+  "fresh_process_replay": "byte-identical on validation host; generator never reads or invokes Vile"
+}

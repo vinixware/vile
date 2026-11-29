@@ -1,0 +1,10 @@
+(define (increment x) (+ x 1))
+(define (twice f x) (f (f x)))
+(define (benchmark seed)
+ (let loop ((n (+ 2000 seed)) (x 0))
+  (if (= n 0) x (loop (- n 1) (twice increment x)))))
+(define (run-batch count)
+  (let loop ((left count) (seed 0))
+    (if (= left 0) 4000
+        (if (= (benchmark seed) (if (= seed 0) 4000 (if (= seed 1) 4002 (if (= seed 2) 4004 4006))))
+            (loop (- left 1) (if (= seed 3) 0 (+ seed 1))) #f))))

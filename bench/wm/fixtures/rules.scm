@@ -1,0 +1,10 @@
+(define-syntax wm-installed-keys
+ (syntax-rules () ((_ generation)
+  (wm-keyset (0 0 (+ 3 generation)) (1 0 (+ 6 generation))
+             (2 0 (+ 9 generation)) (3 0 (+ 12 generation))
+             (4 0 (+ 15 generation)) (5 0 (+ 18 generation))
+             (6 0 (+ 21 generation)) (7 0 (+ 24 generation))
+             (0 1 (+ 27 generation)) (1 1 (+ 30 generation))
+             (2 1 (+ 33 generation)) (3 1 (+ 36 generation))
+             (4 1 (+ 39 generation)) (5 1 (+ 42 generation))
+             (6 1 (+ 45 generation)) (7 1 (+ 48 generation))))))
