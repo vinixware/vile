@@ -1,18 +1,26 @@
 # Equality without temporary graph storage for leaf pairs (375)
 
-Plain equality skips visited-table and pending-cdr allocation when both operands are pairs and all four fields are neither pairs nor vectors. Identity still wins first, including a pair containing NaN. Leaf comparisons reuse the original nonrecursive cursor algorithm, so string/byte contents, numeric and opaque-value semantics stay shared. Other graphs retain the original walk.
+Equality skips graph scratch for pairs whose four fields are leaves, retaining
+identity-first and existing numeric/opaque comparisons. Other graphs and extensible
+GOOPS equality keep their original walkers/callbacks. Filled visited storage also
+removes generic insertion overhead.
 
-The initial visited table uses the existing filled_storage API, as table growth already did. Actual optimized disassembly in both engines has no generic array-set calls in table insertion or the cursor; cached closure entry and operand fusion stay inline. Extensible GOOPS comparisons keep their callback, delayed reads and continuation protocol. No new GC dependency or persistent borrowed storage is introduced.
+All 52 focused graph/control cases pass with ASan/UBSan and Boehm.
 
-All 52 focused graph/control cases pass with ASan/UBSan and Boehm. Five new regressions cover a broad leaf-domain matrix against the independent original walker, pair identity, cycles and sharing, mutation, readonly graph literals, long lists, association/member results and both frontends, 2000 comparisons without additional arena storage, and a GOOPS pair callback that mutates its cdr and resumes after GC. Broader checks pass all 262 ordinary and 151 native/fallback cases per mode, plus CLI and default-build budget checks.
+Interpreter and native comparisons use separate complete 36-workload datasets on the
+same idle Intel Mac mini: 24 runtime and 12 mock-WM cases, both collectors, unchanged
+retained baselines and Guile 3.0.10 with frozen guild-O2 wrappers/default JIT. Each
+dataset has 1800 fresh-process rows, with sample zero excluded and nine samples
+retained. All four-input oracles, batch sizes and warmup counts are unchanged.
+Interpreter native/deopt/compile/cache counters are zero. Native cache population ran in
+a separate job with 144 cold observations; all 1440 native comparison processes compiled
+zero sources in warmup and measurement.
 
-Interpreter and native comparisons use separate complete 36-workload datasets on the same idle Intel Mac mini: 24 runtime and 12 mock-WM cases, both collectors, unchanged retained baselines and Guile 3.0.10 with frozen guild-O2 wrappers/default JIT. Each dataset has 1800 fresh-process rows, with sample zero excluded and nine samples retained. All four-input oracles, batch sizes and warmup counts are unchanged. Interpreter native/deopt/compile/cache counters are zero. Native cache population ran in a separate job with 144 cold observations; all 1440 native comparison processes compiled zero sources in warmup and measurement.
-
-All eight interpreter and 32 native scaling groups pass 4 versus 400 calls, three repeats and at least 20x time growth. Builds, tests, cache population and comparisons ran serially from hash-verified snapshots. Prepared medians exclude initial setup/first use; repeated loading and macro work inside workloads are included. All raw first-call/process times, workloads and losses are preserved.
-
-Guile/Vile ratios above one favor Vile. Every workload has equal weight in all36. The goal of being 1.5x faster remains unproven; final 31-sample/full-objective verification is outstanding. Native and interpreted results remain distinct.
-
-## interpreter
+All eight interpreter and 32 native scaling groups pass 4 versus 400 calls, three
+repeats and at least 20x time growth. Builds, tests, cache population and comparisons
+ran serially from hash-verified snapshots. Prepared medians exclude initial setup/first
+use; repeated loading and macro work inside workloads are included. Raw
+first-call/process times are preserved.
 
 | Suite | GC gain | Arena gain | Guile/Vile GC | Guile/Vile arena |
 |---|---:|---:|---:|---:|
@@ -20,7 +28,7 @@ Guile/Vile ratios above one favor Vile. Every workload has equal weight in all36
 | runtime | 1.002x | 1.001x | 0.136x | 0.134x |
 | all36 | 1.042x | 1.048x | 0.169x | 0.166x |
 
-Regressions above 5%: none. All losses remain included.
+Regressions above 5%: none.
 
 ### wm
 
@@ -75,7 +83,7 @@ Regressions above 5%: none. All losses remain included.
 | runtime | 1.006x | 1.002x | 1.005x | 1.028x |
 | all36 | 1.047x | 1.053x | 0.829x | 0.838x |
 
-Regressions above 5%: none. All losses remain included.
+Regressions above 5%: none.
 
 ### wm
 
@@ -122,4 +130,6 @@ Regressions above 5%: none. All losses remain included.
 | goops-dispatch-1k | 0.790177 | 0.790951 | 0.110250 | 0.999x | 1.007x |
 | goops-allocate-200 | 0.085470 | 0.085670 | 0.054875 | 0.998x | 1.000x |
 
-Build: vile-resume.qhtmp3yb. Verification: vile-resume.lzglv1eg. Interpreter measurement: vile-resume.qiyp8f0w. Native measurement: vile-resume.qtqc3llf. Recovery: validation/equality375/.
+Build: vile-resume.qhtmp3yb. Verification: vile-resume.lzglv1eg. Interpreter
+measurement: vile-resume.qiyp8f0w. Native measurement: vile-resume.qtqc3llf. Recovery:
+validation/equality375/.

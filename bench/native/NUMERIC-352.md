@@ -1,16 +1,26 @@
 # Native numeric paths 352
 
-Native GC prepared throughput changes **1.178×** versus native350 across all 24 varying-input workloads; arena changes 1.183×. Guile/native GC is 0.318×, so Guile remains 3.14× faster overall. The 1.5× goal remains open.
+Separate integer and mixed-numeric functions recover integer performance while
+supporting binary64 literals, arguments, captures, arithmetic, and comparisons. Entry
+selects from live tags. Native-GC aggregate gain is 1.178× over 350; Guile remains 3.14×
+faster overall. Arithmetic preserves VM fold order and exact integer comparison
+boundaries.
 
-The varied-input floating-point workload improves 47.7× over the prior native mode and runs 8.0× faster than Guile after preparation. All other cases, fallbacks and losses remain in the aggregate.
+All 36 focused cases passed ASan/UBSan and Boehm in single processes, including
+generated libraries and both Scheme/Vile frontends.
 
-One compiled image contains separate integer and mixed numeric functions. Entry selects from current argument/capture tags, while real literals force the mixed path. Integer-only code keeps proven result tags throughout loops; integer/real transitions stay valid in the same scope. No benchmark names or workload-specific rules influence selection. The backend transports binary64 values as scalar bits, admits floating literals/captures/arguments/results, and implements mixed integer/real +, -, *, comparisons and bounded integral inexact->exact conversion. Integer operations keep their checked fast path. Mixed comparisons retain exact integer boundaries without rounding the integer first. Arithmetic follows VM fold order; fused multiply/add contraction is disabled. Fractions, large exact conversions, unsupported types and numeric errors replay through the VM. No execution allocation or GC dependency was added.
+Prior and candidate native variants both use populated isolated caches. All 960 timed
+native process rows report zero source compilations. Nine measured samples plus one
+excluded process across five configurations give 1,200 result checks (1,080 measured).
+Ninety-six separate initial cache-population observations remain in cold.json, outside
+the medians. Default Apple headers are used consistently; inherited SDK/header overrides
+are explicitly removed and recorded.
 
-All 36 focused cases passed ASan/UBSan and Boehm in single processes, including generated libraries and both Scheme/Vile frontends. Two CLI cases passed and both production collector configurations built. The new matrices compare 1,974 successful native arithmetic/comparison calls against independent VM executions, checking signed-zero bits, NaNs, infinities, subnormals, integer boundaries, sequential rounding and a multiply/add fusion counterexample. Other cases check captured-real mutation/rebinding/GC, fractional and large conversions, nonfinite errors and type validation after false comparisons.
-
-Prior and candidate native variants both use populated isolated caches. All 960 timed native process rows report zero source compilations. Nine measured samples plus one excluded process across five configurations give 1,200 result checks (1,080 measured). Ninety-six separate initial cache-population observations remain in cold.json, outside the medians. Default Apple headers are used consistently; inherited SDK/header overrides are explicitly removed and recorded.
-
-The scaling gate now includes floating-point work: fourteen groups across seven kernels and both collectors. Three repeats compare 4 with 400 invocations; 100× more calls takes 82.8–100.4× longer. Build/test, idle measurement and idle scaling jobs are separate. All use verified snapshots, the shared Mac lock, VJOBS=1, VFLAGS=-no-parallel and MAKEFLAGS=-j1.
+The scaling gate now includes floating-point work: fourteen groups across seven kernels
+and both collectors. Three repeats compare 4 with 400 invocations; 100× more calls takes
+82.8–100.4× longer. Build/test, idle measurement and idle scaling jobs are separate. All
+use verified snapshots, the shared Mac lock, VJOBS=1, VFLAGS=-no-parallel and
+MAKEFLAGS=-j1.
 
 Prepared microseconds per checked invocation:
 
@@ -41,7 +51,9 @@ Prepared microseconds per checked invocation:
 | goops-dispatch-1k | 770.966 | 775.383 | 793.721 | 794.931 [792.321, 795.684] | 109.250 | 0.137× |
 | goops-allocate-200 | 122.537 | 123.304 | 113.482 | 112.687 [112.455, 113.019] | 54.875 | 0.487× |
 
-Median first-call and whole-process milliseconds, with populated caches. Cache misses still pay compilation cost. Whole-process duration includes the full checked batch, setup, warmup and cleanup.
+Median first-call and whole-process milliseconds, with populated caches. Cache misses
+still pay compilation cost. Whole-process duration includes the full checked batch,
+setup, warmup and cleanup.
 
 | Workload | Before first | New first | Guile first | Before process | New process | Guile process |
 |---|---:|---:|---:|---:|---:|---:|
@@ -72,4 +84,7 @@ Median first-call and whole-process milliseconds, with populated caches. Cache m
 
 Prepared regressions above 5%: none.
 
-Qualification/build: `vile-resume.augicj4b`. Measurement: `vile-resume.2h8bsq76`. Scaling: `vile-resume.gbyzzaxq`. Raw data, commands, source/compiler/tool/binary hashes, logs, idle evidence and a focused patch are retained in recovery `validation/performance352`. Nine samples support this iteration; the final broad comparison and the performance goal remain outstanding.
+Qualification/build: `vile-resume.augicj4b`. Measurement: `vile-resume.2h8bsq76`.
+Scaling: `vile-resume.gbyzzaxq`. Raw data, commands, source/compiler/tool/binary hashes,
+logs, idle evidence and a focused patch are retained in recovery
+`validation/performance352`.

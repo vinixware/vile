@@ -1,16 +1,19 @@
 # Native text reads (376)
 
-Native execution now accepts existing string handles and characters. String length and character lookup use the existing VM read API, including its full-width index checks, Unicode decoder and revision-aware cursor. Character-to-integer conversion stays inside generated code. No new decoder, string buffer, per-call Scheme allocation or GC dependency is introduced. Existing generated-code ABI layouts and old tag values stay unchanged; the new tags are appended.
+Native graphs accept borrowed strings/characters for reads and synchronous returns. They
+reuse the VM Unicode decoder, revision cursor, and full-width indexes. String literals
+in function bodies and string publication into vectors retain VM execution. Ordinary
+interpretation remains at [375](../runtime/EQUALITY-375.md).
 
-Borrowed string handles are refreshed at entry and used only for reads and synchronous returns. String publication into vectors declines before the string store, letting the original VM retention path handle replay. Function-body string literals remain on the VM path. Existing owner, instruction-budget, actual-builtin-identity, captured-cell and mutation-journal guards remain active.
-
-The unchanged 375 baseline fails the new enabled-outer-plan regression as expected. All nine new text cases pass under ASan/UBSan and Boehm, covering Unicode/NUL/combining/astral/max-scalar inputs with independent sums, readonly handle identity and character returns, aliases and rebinding, revision changes, captured strings after GC, full-width invalid indexes and exactly-once rollback/replay of scalar/vector/byte effects, declined publication, malformed character packets, borrowed arenas, bounded execution and both syntaxes. An existing opaque-value rollback fixture now uses a symbol because strings have become supported return values. The full 160 native/fallback cases per mode, two CLI cases and default-build budget check also pass.
-
-Both collectors were compared against retained 375 and Guile 3.0.10 on the same idle Intel Mac mini, using all 24 runtime and 12 mock-WM workloads. Fixtures, four-input oracles, batch counts, five warmups and frozen guild-O2/default-JIT Guile wrappers are unchanged. Ten fresh processes per workload/configuration give nine retained samples after excluding sample zero. All 1,800 results pass their oracles. A separate job populated all 144 cold cache entries; all native comparison warmups and measurements compiled zero sources. All 32 scaling groups pass 4 versus 400 calls with three repeats and at least 20x elapsed-time growth. Builds, tests, cache population and timings ran serially from hash-verified snapshots.
-
-Prepared medians exclude initial setup and first use; repeated loading and macro work inside the workloads remains included. Raw first-call and process timings, every workload and all losses are retained. This is a conditional native change: interpreted 375 remains the latest interpreter measurement, linked in [EQUALITY-375.md](../runtime/EQUALITY-375.md).
-
-Guile/Vile ratios above one favor Vile. Aggregates are geometric means of the per-workload ratios; all 36 gives every workload equal weight. The full 1.5x goal remains unproven; final 31-sample and full-objective verification remain outstanding.
+Both collectors were compared against retained 375 and Guile 3.0.10 on the same idle
+Intel Mac mini, using all 24 runtime and 12 mock-WM workloads. Fixtures, four-input
+oracles, batch counts, five warmups and frozen guild-O2/default-JIT Guile wrappers are
+unchanged. Ten fresh processes per workload/configuration give nine retained samples
+after excluding sample zero. All 1,800 results pass their oracles. A separate job
+populated all 144 cold cache entries; all native comparison warmups and measurements
+compiled zero sources. All 32 scaling groups pass 4 versus 400 calls with three repeats
+and at least 20x elapsed-time growth. Builds, tests, cache population and timings ran
+serially from hash-verified snapshots.
 
 | Suite | GC gain vs375 | Arena gain vs375 | Guile/Vile GC | Guile/Vile arena |
 |---|---:|---:|---:|---:|
@@ -18,7 +21,12 @@ Guile/Vile ratios above one favor Vile. Aggregates are geometric means of the pe
 | runtime | 1.167x | 1.160x | 1.166x | 1.193x |
 | all36 | 1.101x | 1.096x | 0.909x | 0.918x |
 
-Regressions above 5%: wm/wm-callback-chain (gc, 1.059x elapsed); wm/wm-callback-chain (arena, 1.065x elapsed); wm/wm-focus-cycle (gc, 1.057x elapsed); wm/wm-focus-cycle (arena, 1.065x elapsed); wm/wm-tiling-layout (gc, 1.075x elapsed); wm/wm-tiling-layout (arena, 1.086x elapsed); runtime/closure-5k (gc, 1.059x elapsed); runtime/closure-5k (arena, 1.164x elapsed); runtime/vector-update-2k (gc, 1.085x elapsed); runtime/vector-update-2k (arena, 1.150x elapsed). All losses remain included.
+Regressions above 5%: wm/wm-callback-chain (gc, 1.059x elapsed); wm/wm-callback-chain
+(arena, 1.065x elapsed); wm/wm-focus-cycle (gc, 1.057x elapsed); wm/wm-focus-cycle
+(arena, 1.065x elapsed); wm/wm-tiling-layout (gc, 1.075x elapsed); wm/wm-tiling-layout
+(arena, 1.086x elapsed); runtime/closure-5k (gc, 1.059x elapsed); runtime/closure-5k
+(arena, 1.164x elapsed); runtime/vector-update-2k (gc, 1.085x elapsed);
+runtime/vector-update-2k (arena, 1.150x elapsed).
 
 ## wm
 
@@ -66,4 +74,5 @@ Regressions above 5%: wm/wm-callback-chain (gc, 1.059x elapsed); wm/wm-callback-
 | goops-dispatch-1k | 0.788746 | 0.786212 | 0.110250 | 1.003x | 0.999x |
 | goops-allocate-200 | 0.085551 | 0.085922 | 0.054750 | 0.996x | 0.992x |
 
-Build: `vile-resume.9nzfjawv`. Verification: `vile-resume.4chozc_f`. Measurement: `vile-resume.qjz5py7y`. Recovery: `validation/text376/`.
+Build: `vile-resume.9nzfjawv`. Verification: `vile-resume.4chozc_f`. Measurement:
+`vile-resume.qjz5py7y`. Recovery: `validation/text376/`.

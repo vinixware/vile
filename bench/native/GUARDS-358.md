@@ -1,23 +1,35 @@
 # Native vectors with cached binding guards (358)
 
-Retained combined change: vector loops accelerate while the pure numeric kernels recover from candidate357’s regressions. Invariant global checks are cached within a native host scope; live arguments, captured values and global scalar values are still read on each entry.
+Mutation-aware binding guards are cached within the native scope. Live
+arguments/captures still refresh at entry; pure graphs omit vector callback machinery.
+This retains vector gains while recovering the pure-kernel performance lost in
+[357](VECTOR-357.md).
 
-Global replacement and primitive-generic installation/reset advance a scope-local revision. The cache also checks the existing binding-topology and syntax-declaration generations. Revision wrap invalidates all plans, and saturated syntax generations never use the cache. No VM fields, operation-time allocation or new GC dependency were added. Vector callback code and the larger C context are emitted only for vector graphs, preserving the compact pure integer/mixed-numeric runtime.
+All 54 cases passed under AddressSanitizer/UndefinedBehaviorSanitizer and 54 under
+Boehm.
 
-All 54 cases passed under AddressSanitizer/UndefinedBehaviorSanitizer and 54 under Boehm. New tests cover reuse across 100 calls with changing arguments, rebindings within one evaluation, live captured cells, primitive-generic resets, revision wrap and exhausted syntax generations. The normal build passed its budget test; CLI 2 passed, including rebinding after native execution. Existing vector rollback/GC/cache/control coverage remains included.
+One locked job on the same idle Intel i3 Mac mini, from hash-verified sources. All 2,520
+comparison samples passed: 36 workloads × 7 configurations × 10 fresh processes, nine
+retained. Configurations are retained356, candidate357 and new358, each with
+arena/Boehm, plus Guile 3.0.10. Separate native cache roots are populated per
+version/collector; all 2,160 native comparison processes compiled zero sources. The 216
+population observations are separate. Prepared medians exclude setup/first use; raw
+first-call and whole-process times remain available. Guile uses the existing guild-O2
+wrappers and default JIT.
 
-One locked job on the same idle Intel i3 Mac mini, from hash-verified sources. All 2,520 comparison samples passed: 36 workloads × 7 configurations × 10 fresh processes, nine retained. Configurations are retained356, candidate357 and new358, each with arena/Boehm, plus Guile 3.0.10. Separate native cache roots are populated per version/collector; all 2,160 native comparison processes compiled zero sources. The 216 population observations are separate. Prepared medians exclude setup/first use; raw first-call and whole-process times remain available. Guile uses the existing guild-O2 wrappers and default JIT. Every workload and four-seed oracle remains unchanged.
-
-All 18 fresh scaling groups passed 4 versus 400 calls, three repetitions per count, with total-time ratios above 20. Samples are appended to a recovery journal; completed workload checkpoints resume without repeating successful groups.
+All 18 fresh scaling groups passed 4 versus 400 calls, three repetitions per count, with
+total-time ratios above 20. Samples are appended to a recovery journal; completed
+workload checkpoints resume without repeating successful groups.
 
 | Suite | GC gain vs retained356 | Arena gain vs retained356 | GC gain vs357 | Arena gain vs357 | Guile/new GC | Guile/new arena |
 |---|---:|---:|---:|---:|---:|---:|
 | wm | 1.057× | 1.008× | 1.036× | 1.036× | 0.177× | 0.164× |
 | numeric | 1.118× | 1.081× | 1.058× | 1.060× | 0.395× | 0.390× |
 
-Ratios above one favor Vile. Guile still leads both complete suites; the requested 1.5× advantage is not achieved.
+Ratios above one favor Vile. Guile still leads both complete suites.
 
-Regressions over 5% against retained356: `bytevector-fill-4k` (arena: 6.2% slower), `callcc-escape-1k` (arena: 7.7% slower). These remain in the tables and aggregate results.
+Regressions over 5% against retained356: `bytevector-fill-4k` (arena: 6.2% slower),
+`callcc-escape-1k` (arena: 7.7% slower).
 
 ## wm
 
@@ -65,6 +77,12 @@ Regressions over 5% against retained356: `bytevector-fill-4k` (arena: 6.2% slowe
 | goops-dispatch-1k | 0.800 | 0.782 | 0.786 | 0.110 | 1.018× | 0.983× |
 | goops-allocate-200 | 0.115 | 0.113 | 0.114 | 0.055 | 1.014× | 0.997× |
 
-Separate post-benchmark profiles passed their checksums. WM callback time remains largely in interpreter dispatch, activation and native-entry bookkeeping; compiled vector execution is a small part of that profile. The vector-update kernel instead spends most of its time in native vector callbacks. Next work should reduce repeated VM/native transitions for callback loops before optimizing individual vector accesses. Profiles are diagnostic, not additional timing comparisons.
+Separate post-benchmark profiles passed their checksums. WM callback time remains
+largely in interpreter dispatch, activation and native-entry bookkeeping; compiled
+vector execution is a small part of that profile. The vector-update kernel instead
+spends most of its time in native vector callbacks. Profiles are diagnostic, not
+additional timing comparisons.
 
-Build snapshot: `vile-resume.ddohrgqj`. Measurement snapshot: `vile-resume.fqn00hod`. Profile snapshot: `vile-resume.9rzdd1p5`. Archive: `validation/guards358/` in the recovery directory. The final 31-sample gate and full objective remain outstanding.
+Build snapshot: `vile-resume.ddohrgqj`. Measurement snapshot: `vile-resume.fqn00hod`.
+Profile snapshot: `vile-resume.9rzdd1p5`. Archive: `validation/guards358/` in the
+recovery directory.

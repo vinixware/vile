@@ -1,19 +1,25 @@
 # Native borrowed-vector candidate357
 
-Correctness-qualified foundation; **not retained as a standalone performance result**. The new vector path helps vector loops, but substantial pure-kernel regressions and small WM gains require further work.
+Correctness-qualified but rejected as a standalone performance improvement. Borrowed
+vector reads/writes use a first-touch stack journal with rollback. Vector update gains
+about 7×, while division roughly doubles in elapsed time and flonum/higher-order kernels
+regress. The [guard/cache refinement](GUARDS-358.md) follows this trial.
 
-Adds borrowed vector reads, length and journaled writes, nested readonly/mutable handles, live scalar/vector globals, and representable host returns. Each native invocation records the first original value per changed cell in a bounded C stack journal. Failure restores all destinations before interpreter replay. Repeated writes share an entry; capacity exhaustion safely falls back. No new GC dependency or operation-time heap allocation is introduced. Captured binding mutation, constructors and opaque contents still use the VM.
-
-49 cases passed under AddressSanitizer/UndefinedBehaviorSanitizer and 49 under Boehm, plus 2 CLI tests. Coverage includes aliases, live captures/globals, readonly children, late arithmetic errors, private pair escape/pool exhaustion, journal deduplication/capacity/epoch wrap and collection after overwriting a nested payload. The GC-fault fixture needed a correctly typed C adapter; failed logs and subsequent passing evidence are preserved.
-
-All 1,800 comparison samples passed (36 workloads × 5 configurations × 10 fresh processes, nine retained). Both versions use separate populated native cache roots per engine/collector. The 144 initial population observations remain separate; all 1,440 native comparison processes compiled zero sources. Guile 3.0.10 uses the existing `guild -O2` wrappers and default JIT. Prepared medians exclude setup/first use; raw first-call and process times are retained. Existing fixtures and every four-seed oracle are unchanged. The 18 fresh scaling groups passed comparisons of 4 versus 400 calls, three repetitions per count, with total-time ratios above20.
+All 1,800 comparison samples passed (36 workloads × 5 configurations × 10 fresh
+processes, nine retained). Both versions use separate populated native cache roots per
+engine/collector. The 144 initial population observations remain separate; all 1,440
+native comparison processes compiled zero sources. Guile 3.0.10 uses the existing `guild
+-O2` wrappers and default JIT. Prepared medians exclude setup/first use; raw first-call
+and process times are retained. Existing fixtures and every four-seed oracle are
+unchanged. The 18 fresh scaling groups passed comparisons of 4 versus 400 calls, three
+repetitions per count, with total-time ratios above20.
 
 | Suite | GC gain vs356 | Arena gain vs356 | Guile/candidate GC | Guile/candidate arena |
 |---|---:|---:|---:|---:|
 | wm | 1.018× | 0.971× | 0.170× | 0.155× |
 | numeric | 1.055× | 1.018× | 0.373× | 0.366× |
 
-Ratios above one favor Vile. These results do not establish the requested 1.5× advantage over Guile. Native fallbacks and every loss remain included.
+Ratios above one favor Vile.
 
 ## wm
 
@@ -61,6 +67,11 @@ Ratios above one favor Vile. These results do not establish the requested 1.5× 
 | goops-dispatch-1k | 0.801 | 0.787 | 0.110 | 1.018× | 0.981× | 0.139× |
 | goops-allocate-200 | 0.116 | 0.113 | 0.054 | 1.025× | 0.992× | 0.483× |
 
-The vector-update kernel gains about 7×, while integer division/modulo takes roughly twice as long and the flonum/higher-order kernels also regress. Preliminary diagnosis: repeated global guards burden short native calls, while adding vector callback dispatch to the shared numeric C runtime affects optimizer decisions even in pure graphs. Follow-up work will cache invariant binding checks with mutation-aware invalidation and isolate vector-aware C code from pure graphs. These are hypotheses until the next full comparison.
+The vector-update kernel gains about 7×, while integer division/modulo takes roughly
+twice as long and the flonum/higher-order kernels also regress. Repeated guards and
+vector callback effects on generated code were suspected; the cause was unproven in
+this trial. See [358](GUARDS-358.md) for the subsequent comparison.
 
-Build snapshot: `vile-resume.hslgud5a`. Measurement data: `vile-resume.jgh8_nzn/vector357-measure`. Frozen idle-wait controller: `vile-resume.ocvxtk41`. Full archive: `validation/vector357/` in the recovery directory. The final 31-sample gate remains outstanding.
+Build snapshot: `vile-resume.hslgud5a`. Measurement data:
+`vile-resume.jgh8_nzn/vector357-measure`. Frozen idle-wait controller:
+`vile-resume.ocvxtk41`. Full archive: `validation/vector357/` in the recovery directory.

@@ -1,8 +1,13 @@
 # Native loops and argument dispatch: trial (362)
 
-Not retained: the counter regression remains. Both production builds and all 1,800 full-suite comparison results passed, as did all 26 scaling groups. All 144 cold observations are separate, and all 1,440 measured native processes compiled zero sources. Same idle Mac and unchanged 36 cases/Guile wrappers.
+Rejected loop/argument-dispatch trial: captured-counter performance still regresses. The
+smoke checks precede an additional disabled-plan early return and do not establish full
+101-case sanitizer/Boehm qualification. See [the retained version](LOOPS-362.md).
 
-The three new argument-dispatch tests, 11 loop tests and seven provider tests passed together without GC (21 cases). That smoke snapshot precedes the additional early return for disabled plans. This trial has not passed a full 101-case sanitizer/Boehm gate or renewed CLI/default checks. The initial loop-only version has separate 98-case qualification.
+Not retained: the counter regression remains. Both production builds and all 1,800
+full-suite comparison results passed, as did all 26 scaling groups. All 144 cold
+observations are separate, and all 1,440 measured native processes compiled zero
+sources. Same idle Mac and unchanged 36 cases/Guile wrappers.
 
 | Suite | GC gain vs361 | Arena gain vs361 | Guile/new GC | Guile/new arena |
 |---|---:|---:|---:|---:|
@@ -55,6 +60,5 @@ The three new argument-dispatch tests, 11 loop tests and seven provider tests pa
 | goops-dispatch-1k | 0.784455 | 0.780116 | 0.110375 | 1.006× | 1.002× |
 | goops-allocate-200 | 0.112990 | 0.115508 | 0.054625 | 0.978× | 0.998× |
 
-Build: `vile-resume.sdymrrkq`. Measurement: `vile-resume.0uijvrdg`. Recovery archive: `validation/loops362-dispatch-trial/`.
-
-The requested 1.5× overall advantage remains unmet. All losses remain included.
+Build: `vile-resume.sdymrrkq`. Measurement: `vile-resume.0uijvrdg`. Recovery archive:
+`validation/loops362-dispatch-trial/`.

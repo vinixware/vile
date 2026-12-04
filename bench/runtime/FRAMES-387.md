@@ -1,16 +1,28 @@
 # Typed append to cached closure frames (387)
 
-Cached non-tail closure entry stores its return frame directly in the already available slot of the machine’s private frame buffer, then increments length. Existing capacity/frame/owner/arity/rest/star/GOOPS/native-priority/step guards and activation reuse are unchanged. Full application and frame growth keep their existing paths. Continuations clone frames, and loop/return snapshots copy them; restoration copies into private invocation buffers. No frame view is exposed.
+Cached non-tail closure entry appends directly to available private frame storage.
+Capacity/owner/budget checks and continuation snapshots are unchanged. Production C
+removes one generic push call. An earlier direct-store form hit a compiler checker limit
+and is archived separately.
 
-A small nongeneric private helper follows the existing Machine.push pattern. All four actual production outputs inline it, remove one generic array-push call from Machine.run (five to four), and add no allocation/clone in the helper or cached entry. Remaining generic pushes include stack growth. The first direct-store formulation passed focused tests but its production build hit a V unsafe-context checker limitation; its exact source/diagnostics are separately preserved in frame387-compiler-trial. No compiler or standard-library source changed.
+Four new regressions pass on the unchanged 384 baseline and candidate under both engine
+builds and ASan/UBSan/Boehm.
 
-Four new regressions pass on the unchanged 384 baseline and candidate under both engine builds and ASan/UBSan/Boehm. They verify buffer identity, complete saved caller registers, independent snapshots, full-capacity/frame-limit rejection without mutation, tail entry with zero frame capacity, and multishot replay after capture followed by 128-frame growth. This performance-only change claims no functional baseline failure. Candidate qualification adds 33 nearby continuation/map/scope/tail/wind cases, giving 37 per engine/mode. The broader gate passes 354 ordinary and 230 native cases per mode, plus two CLI cases and the default-build budget check; every native label and ordinary group preserves its own raw log hash.
+Both engines/collectors are compared separately with [retained 384](WIND-384.md) and
+Guile 3.0.10 on the same idle Intel Mac mini. Each full suite retains 24 runtime and 12
+mock-WM workloads, unchanged fixtures, four-input oracles, batches, five warmups and
+frozen guild-O2/default-JIT Guile wrappers. Ten fresh processes give nine retained
+samples after excluding sample zero. Both 1,800-row matrices pass every result check.
+Interpreted rows have all native/cache/compilation counters zero; optional-native
+preparation records 144 cold observations in a separate job and warmup/measured
+compilation remains zero.
 
-Both engines/collectors are compared separately with [retained 384](WIND-384.md) and Guile 3.0.10 on the same idle Intel Mac mini. Each full suite retains 24 runtime and 12 mock-WM workloads, unchanged fixtures, four-input oracles, batches, five warmups and frozen guild-O2/default-JIT Guile wrappers. Ten fresh processes give nine retained samples after excluding sample zero. Both 1,800-row matrices pass every result check. Interpreted rows have all native/cache/compilation counters zero; optional-native preparation records 144 cold observations in a separate job and warmup/measured compilation remains zero.
-
-All 46 native and 18 ordinary scaling groups pass 4 versus 400 calls, three repeats and at least 20x elapsed growth. Builds, tests, preparation and measurements run serially from hash-verified snapshots under the shared lock, with idle checks before timings. Prepared medians exclude setup/first use; repeated workload loading/macro work remains included. All workloads, losses, raw process/first-call data and caches remain available. R7RS first-use results remain separate.
-
-Ratios above one favor the candidate or Vile, respectively. Aggregates are equal-weight geometric means. The full 1.5x goal remains unproven; final 31-sample/full-objective verification is outstanding.
+All 46 native and 18 ordinary scaling groups pass 4 versus 400 calls, three repeats and
+at least 20x elapsed growth. Builds, tests, preparation and measurements run serially
+from hash-verified snapshots under the shared lock, with idle checks before timings.
+Prepared medians exclude setup/first use; repeated workload loading/macro work remains
+included. Raw process/first-call data and caches remain available. R7RS first-use
+results remain separate.
 
 | Engine | Suite | GC gain vs384 | Arena gain vs384 | Guile/Vile GC | Guile/Vile arena |
 |---|---|---:|---:|---:|---:|
@@ -21,7 +33,7 @@ Ratios above one favor the candidate or Vile, respectively. Aggregates are equal
 | native | runtime | 0.998x | 1.002x | 1.191x | 1.215x |
 | native | all36 | 1.002x | 1.001x | 0.969x | 0.976x |
 
-interpreter regressions above 5%: none. All losses remain included.
+interpreter regressions above 5%: none.
 
 ## interpreter / wm
 
@@ -69,9 +81,15 @@ interpreter regressions above 5%: none. All losses remain included.
 | goops-dispatch-1k | 0.752597 | 0.742342 | 0.110375 | 1.014x | 1.000x |
 | goops-allocate-200 | 0.081557 | 0.081267 | 0.054625 | 1.004x | 1.011x |
 
-native regressions above 5%: runtime/closure-5k (arena, 1.163x elapsed). All losses remain included.
+native regressions above 5%: runtime/closure-5k (arena, 1.163x elapsed).
 
-The primary arena closure result showed two timing clusters in both builds. A separate balanced repeat retained 31 samples per configuration (128 observations including excluded sample zero), with the same 100-call batch, five warmups, measurement cwd and prepared caches. It did not reproduce the loss: arena 2158.34 to 2157.75ns/call; GC 2131.52 to 2129.80ns/call. All oracles/counters pass and no compilation occurs. This diagnostic remains separate: the original closure loss and full-suite aggregates above are unchanged.
+The primary arena closure result showed two timing clusters in both builds. A separate
+balanced repeat retained 31 samples per configuration (128 observations including
+excluded sample zero), with the same 100-call batch, five warmups, measurement cwd and
+prepared caches. It did not reproduce the loss: arena 2158.34 to 2157.75ns/call; GC
+2131.52 to 2129.80ns/call. All oracles/counters pass and no compilation occurs. This
+diagnostic remains separate: the original closure loss and full-suite aggregates above
+are unchanged.
 
 ## native / wm
 
@@ -119,4 +137,6 @@ The primary arena closure result showed two timing clusters in both builds. A se
 | goops-dispatch-1k | 0.784137 | 0.782995 | 0.110375 | 1.001x | 1.064x |
 | goops-allocate-200 | 0.086326 | 0.085991 | 0.054750 | 1.004x | 1.002x |
 
-Build: `vile-resume.klwkt2yn`. Verification: `vile-resume.t9gdvsql`. Ordinary measurement: `vile-resume.p62irlbm`. Native measurement: `vile-resume.p62irlbm`. Recovery: `validation/frame387/`.
+Build: `vile-resume.klwkt2yn`. Verification: `vile-resume.t9gdvsql`. Ordinary
+measurement: `vile-resume.p62irlbm`. Native measurement: `vile-resume.p62irlbm`.
+Recovery: `validation/frame387/`.

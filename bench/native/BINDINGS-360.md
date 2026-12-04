@@ -1,23 +1,38 @@
 # Native existing-closure providers and immediate binding helpers (359–360)
 
-Existing closure arguments and captured callbacks can participate in native graphs. Each entry checks their live owner, code and capture identities; same-code closures retain independent environments. Guarded captured function loads use constant code IDs. Native inexact->exact rejects non-numbers in both numeric paths, including before a branch or callback call.
+Guarded closure providers and private binding helpers let existing callbacks join native
+graphs. Providers check live closure identities; private helpers preserve argument order
+and reset local definitions. Escaping helpers retain VM execution.
 
-Immediate binding helpers are lowered into private native IR after a control-flow proof rejects escaping helper values and ambiguous identities. Arguments keep source evaluation order, nested lexical locations map to private locals or existing captures, and internal definitions reset to uninitialized on every helper entry. Tail calls through let retain the enclosing tail context. The original VM bytecode stays intact for fallback and replay. Metadata uses explicit arenas; no new GC dependency or per-operation closure/environment allocation was added.
+All 71 cases passed under AddressSanitizer/UndefinedBehaviorSanitizer and 71 under
+Boehm, with the normal-build budget test and both CLI test functions.
 
-All 71 cases passed under AddressSanitizer/UndefinedBehaviorSanitizer and 71 under Boehm, with the normal-build budget test and both CLI test functions. New coverage includes binding order, nested/non-tail helpers, lexical writes, escaped locations, continuation reentry, replay, hygienic private global references and both frontends. The actual WM callback regression runs 4,096 callbacks in one native entry without deoptimization, comparing the complete state to the interpreter.
+One locked serial job on the same idle Intel i3 Mac mini, using hash-verified snapshots.
+All 2,520 comparison results passed: 36 workloads × 7 configurations × 10 fresh
+processes, nine retained. Configurations are retained358, providers359 and bindings360,
+each with arena/Boehm, plus Guile 3.0.10. The 216 native cache-population observations
+are separate; all 2,160 native comparison processes compiled zero sources. Setup and
+first use are excluded from prepared medians; raw first-call and whole-process times
+remain available. Guile uses the unchanged guild-O2 wrappers and default JIT.
 
-One locked serial job on the same idle Intel i3 Mac mini, using hash-verified snapshots. All 2,520 comparison results passed: 36 workloads × 7 configurations × 10 fresh processes, nine retained. Configurations are retained358, providers359 and bindings360, each with arena/Boehm, plus Guile 3.0.10. The 216 native cache-population observations are separate; all 2,160 native comparison processes compiled zero sources. Setup and first use are excluded from prepared medians; raw first-call and whole-process times remain available. Guile uses the unchanged guild-O2 wrappers and default JIT. Every workload and four-seed oracle is retained.
-
-All 20 scaling groups passed 4 versus 400 calls, three repetitions per count, requiring total-time ratios above 20. The recovery journal and workload checkpoints preserve completed samples. macOS Software Update interrupted the earlier standalone359 idle gate before any timings; that incomplete run is archived separately and is not mixed into these medians. Copying its cache entries initially failed to preserve reuse because keys include cwd and cache path. Those 12 groups were repopulated in this snapshot. One process that compiled during warmup was excluded, while all 70 valid completed samples were preserved. The original and corrected population observations and recovery details are archived.
+All 20 scaling groups passed 4 versus 400 calls, three repetitions per count, requiring
+total-time ratios above 20. The recovery journal and workload checkpoints preserve
+completed samples. macOS Software Update interrupted the earlier standalone359 idle gate
+before any timings; that incomplete run is archived separately and is not mixed into
+these medians. Copying its cache entries initially failed to preserve reuse because keys
+include cwd and cache path. Those 12 groups were repopulated in this snapshot. One
+process that compiled during warmup was excluded, while all 70 valid completed samples
+were preserved. The original and corrected population observations and recovery details
+are archived.
 
 | Suite | 359 GC gain vs358 | 360 GC gain vs358 | 360 arena gain vs358 | 360 GC gain vs359 | Guile/360 GC | Guile/360 arena |
 |---|---:|---:|---:|---:|---:|---:|
 | wm | 0.995× | 1.876× | 1.911× | 1.886× | 0.332× | 0.313× |
 | numeric | 1.139× | 1.140× | 1.146× | 1.001× | 0.452× | 0.448× |
 
-Guile/Vile ratios above one favor Vile. The full requested 1.5× advantage remains unproven; the final 31-sample and full-objective gates are outstanding.
+Guile/Vile ratios above one favor Vile.
 
-Regressions over 5%: none against either baseline. All losses remain in the tables and aggregates.
+Regressions over 5%: none against either baseline.
 
 ## wm
 
@@ -65,6 +80,12 @@ Regressions over 5%: none against either baseline. All losses remain in the tabl
 | goops-dispatch-1k | 0.788 | 0.790 | 0.788 | 0.110 | 0.999× | 1.011× |
 | goops-allocate-200 | 0.114 | 0.113 | 0.113 | 0.055 | 1.006× | 1.000× |
 
-Build snapshot: `vile-resume.bsciaug9`. Verification snapshot: `vile-resume.iibnqcat`. Measurement snapshot: `vile-resume.wyqph232`. Recovery archive: `validation/bindings360/`.
+Build snapshot: `vile-resume.bsciaug9`. Verification snapshot: `vile-resume.iibnqcat`.
+Measurement snapshot: `vile-resume.wyqph232`. Recovery archive:
+`validation/bindings360/`.
 
-Seven separate diagnostic profiles passed their checksums after timing completed. Callback-chain time now lies mostly in native arithmetic/vector operations. WM focus still spends substantial time in VM dispatch and native entry. Bytevector, borrowed-list, multiple-values and captured-counter workloads remain largely in the VM; these are the next optimization targets. Captured scalar mutation is the next concrete step, with alias checks and staged commit/rollback required. Profiles are diagnostic and are not additional speed comparisons.
+Seven separate diagnostic profiles passed their checksums after timing completed.
+Callback-chain time now lies mostly in native arithmetic/vector operations. WM focus
+still spends substantial time in VM dispatch and native entry. Bytevector,
+borrowed-list, multiple-values and captured-counter workloads remain largely in the VM.
+Profiles are diagnostic and are not additional speed comparisons.

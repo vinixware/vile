@@ -1,16 +1,23 @@
 # String character cursor 353
 
-Native GC prepared throughput changes **1.092×** versus numeric352 across all 24 varying-input workloads; arena changes 1.082×. Guile/native GC is 0.347×, so Guile remains 2.88× faster overall. The 1.5× goal remains open.
+Strings cache a revision-aware character/byte boundary for sequential access, adding 16
+bytes per object. Earlier indexes scan from the start; random indexing is not constant
+time. The Unicode workload improves 6.64× with GC; native-GC aggregate gain is 1.092×,
+with Guile still 2.88× faster overall.
 
-The sequential Unicode workload improves 6.64× with GC. It continues to run in the interpreter. All other cases and losses remain in the aggregate.
+All 52 relevant cases passed ASan/UBSan and Boehm.
 
-StringData now retains one numeric character/byte position and the existing mutation revision. A forward lookup reuses that boundary; earlier indices still scan from the beginning. ASCII access retains its direct path, and the end position uses known byte length. This does not provide constant-time random indexing. Two atomic u64 fields keep immutable-string readers from racing or mixing index/offset pairs. Existing revision increments invalidate edited strings, including in-place edits that preserve total byte count. No per-operation allocation or GC dependency was added. Each string object gains 16 bytes of metadata.
+Prior and candidate native versions use populated isolated caches. All 960 timed native
+process rows report zero source compilations. Nine measured samples plus one excluded
+process across five configurations give 1,200 result checks (1,080 measured). Ninety-six
+separate initial cache observations are retained in cold.json. Default Apple headers are
+used consistently; inherited SDK/header overrides are removed and recorded.
 
-All 52 relevant cases passed ASan/UBSan and Boehm. New cases cover mixed-width and NUL boundaries, reverse/random lookup correctness, invalid indices, both frontends, in-place and byte-width-changing mutations, input into existing strings, owned snapshots, allocation-free lookup and two concurrent immutable readers. Existing sequence, Unicode, port, continuation and scratch-failure cases also pass. Both production collector variants built.
-
-Prior and candidate native versions use populated isolated caches. All 960 timed native process rows report zero source compilations. Nine measured samples plus one excluded process across five configurations give 1,200 result checks (1,080 measured). Ninety-six separate initial cache observations are retained in cold.json. Default Apple headers are used consistently; inherited SDK/header overrides are removed and recorded.
-
-The native emitter, C runtime, ABI, bridge and cache sources are byte-identical to numeric352; hashes are retained in unchanged-native.json. Its separately verified fourteen scaling groups remain applicable to the generated kernels. Builds/tests and idle measurements run separately under the shared Mac lock with VJOBS=1, VFLAGS=-no-parallel and MAKEFLAGS=-j1.
+The native emitter, C runtime, ABI, bridge and cache sources are byte-identical to
+numeric352; hashes are retained in unchanged-native.json. Its separately verified
+fourteen scaling groups remain applicable to the generated kernels. Builds/tests and
+idle measurements run separately under the shared Mac lock with VJOBS=1,
+VFLAGS=-no-parallel and MAKEFLAGS=-j1.
 
 Prepared microseconds per checked invocation:
 
@@ -41,7 +48,8 @@ Prepared microseconds per checked invocation:
 | goops-dispatch-1k | 774.365 | 771.217 | 791.164 | 789.962 [788.292, 792.936] | 109.500 | 0.139× |
 | goops-allocate-200 | 123.460 | 123.841 | 113.004 | 112.625 [112.580, 112.899] | 54.500 | 0.484× |
 
-Median first-call and whole-process milliseconds, with populated caches. Whole process includes the full checked batch, setup, warmup and cleanup.
+Median first-call and whole-process milliseconds, with populated caches. Whole process
+includes the full checked batch, setup, warmup and cleanup.
 
 | Workload | Before first | New first | Guile first | Before process | New process | Guile process |
 |---|---:|---:|---:|---:|---:|---:|
@@ -72,4 +80,6 @@ Median first-call and whole-process milliseconds, with populated caches. Whole p
 
 Prepared regressions above 5%: string-build-1k (gc: 1.053× prior time).
 
-Qualification: `vile-resume.9hkbn8vn`. Build: `vile-resume.0o6fjtzx`. Measurement: `vile-resume.8wo1rs6a`. Raw rows, commands, source/compiler/tool/binary hashes, logs, idle evidence and a focused patch are retained in recovery `validation/performance353`. Nine samples support this iteration; the final broad comparison and the performance goal remain outstanding.
+Qualification: `vile-resume.9hkbn8vn`. Build: `vile-resume.0o6fjtzx`. Measurement:
+`vile-resume.8wo1rs6a`. Raw rows, commands, source/compiler/tool/binary hashes, logs,
+idle evidence and a focused patch are retained in recovery `validation/performance353`.

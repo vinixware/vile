@@ -1,14 +1,18 @@
 # Native rejection dispatch 350
 
-Native GC prepared throughput changes **1.018×** versus native349 across all 24 varying-input workloads; arena changes 1.022×. Guile/native GC is 0.270×, so Guile remains 3.71× faster overall. The 1.5× goal remains open.
+Previously rejected native functions return to the interpreter before argument
+conversion/admission checks. Accepted calls retain their guards. Native-GC aggregate
+gain is 1.018× over 349; Guile remains 3.71× faster overall.
 
-The profile of the mutable-closure case put roughly 15% of samples in native admission, allocator TLS and fixed-array access, although those procedures eventually fall back. A scope now checks its existing rejected-function list before argument conversion or native eligibility checks. Actual native execution still passes the original owner, binding, capture, control and argument guards. Generated C, ABI, primitive admission and image format are unchanged. No allocations or GC dependencies were added.
+The existing 31 cases passed ASan/UBSan, including generated libraries, and Boehm in
+single processes.
 
-The existing 31 cases passed ASan/UBSan, including generated libraries, and Boehm in single processes. Both CLI cases passed and both production collector configurations built. This reordering adds no new accepted language behavior; existing owner/control/binding/error/fallback regressions exercise the affected entry path.
-
-Both prior and candidate native versions use populated isolated caches. All 960 timed native process rows report zero source compilations. Nine measured samples plus one excluded process across five configurations give 1,200 result checks (1,080 measured). Ninety-six separate initial cache-population observations are retained in cold.json, outside those medians. Default Apple headers are used for every native version; inherited SDK/header overrides are explicitly removed and recorded.
-
-All cases and regressions remain in the geometric mean. The unchanged C emitter/runtime and compiler retain the separately verified 349 scaling result: twelve groups, 100× calls taking 83.0–99.9× time. Build/test and idle measurement jobs are separate; each uses verified snapshots, the shared Mac lock, VJOBS=1, VFLAGS=-no-parallel and MAKEFLAGS=-j1.
+Both prior and candidate native versions use populated isolated caches. All 960 timed
+native process rows report zero source compilations. Nine measured samples plus one
+excluded process across five configurations give 1,200 result checks (1,080 measured).
+Ninety-six separate initial cache-population observations are retained in cold.json,
+outside those medians. Default Apple headers are used for every native version;
+inherited SDK/header overrides are explicitly removed and recorded.
 
 Prepared microseconds per checked invocation:
 
@@ -70,4 +74,7 @@ Median first-call and whole-process milliseconds, with populated caches:
 
 Prepared regressions above 5%: list-map-1k (arena: 1.089× prior time).
 
-Qualification/build: `vile-resume.l8dmfi9r`. Measurement: `vile-resume.5krx4s4a`. Raw data, exact commands, source/tool/binary hashes, profiles, logs, idle evidence and a focused patch are retained in recovery `validation/performance350` and `validation/performance350-profile`. Nine samples support this iteration; the final broad comparison remains outstanding.
+Qualification/build: `vile-resume.l8dmfi9r`. Measurement: `vile-resume.5krx4s4a`. Raw
+data, exact commands, source/tool/binary hashes, profiles, logs, idle evidence and a
+focused patch are retained in recovery `validation/performance350` and
+`validation/performance350-profile`.

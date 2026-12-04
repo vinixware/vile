@@ -1,18 +1,25 @@
 # Native compiled-code cache 349
 
-With an already populated disk cache, native GC whole-process time improves **2.381×** over native348 across all 24 varying-input workloads. Prepared throughput changes 0.996×. Guile/native GC prepared speed is 0.264×: Guile remains **3.79× faster overall**. The 1.5× prepared-speed goal is not achieved.
+A populated compiled-code cache improves native-GC whole-process time 2.381× over 348
+across 24 workloads; prepared throughput changes 0.996×. Guile remains 3.79× faster in
+prepared execution. Cache misses still pay compilation; entries contain code without
+VM/capture state. These runs use default Apple headers with recorded SDK/header
+overrides removed.
 
-Whole-process Guile/cached Vile is 1.323×, with Vile faster in 14/24 cases. Process duration includes the complete checked batch, setup and cleanup; it is not standalone startup time. Cached first calls still validate and load code. A new cache still pays compilation cost.
+All 31 focused cases passed in one process with ASan/UBSan (including generated
+libraries), and again with Boehm.
 
-Only generated machine code is persisted. Fresh scopes reconstruct the existing owner/binding/capture guards and load current captured values. Keys cover full generated C, ABI definitions, primitive identifiers, build/sanitizer flags, compiler/version, platform, working directory and relevant environment. Private directories, image hashes, symbol checks and atomic publication reject unusable or incomplete entries. Loaded handles close with their scope; process-local temporary files are removed. No captured environment or VM pointer is serialized.
+Nine measured fresh processes plus one excluded process per configuration/workload:
+1,200 checked rows, 1,080 measured. Five configurations are native348 arena/GC, cached
+native349 arena/GC, and Guile 3.0.10 (-O2, default JIT). All 480 cache-enabled process
+rows report zero source compilations; observed cache hits and native/fallback activity
+remain in the raw records. Forty-eight separate first-cache process observations are
+saved in cold.json; these single observations are not nine-sample medians.
 
-The default is `$XDG_CACHE_HOME/vile/native-v1`, otherwise `~/.cache/vile/native-v1`; `VILE_NATIVE_CACHE=/path` selects a private root and `VILE_NATIVE_CACHE=off` disables persistence. Missing/unusable entries compile normally. Custom CPATH/C_INCLUDE_PATH/CPLUS_INCLUDE_PATH/OBJC_INCLUDE_PATH/SDKROOT settings disable persistent reuse because header contents are opaque dependencies. These measurements remove those overrides from both candidates and the baseline, using the default Apple SDK. The exact removed settings are retained in inputs.json. The cache currently has no automatic eviction.
-
-All 31 focused cases passed in one process with ASan/UBSan (including generated libraries), and again with Boehm. The two CLI cases passed, including two independent processes with exactly one source compilation total, both frontends, limits, stdin/REPL, exit status and temporary-file cleanup. Tests cover fresh captures across VMs, source/flag/compiler key separation, corrupt and missing-symbol images, disabled/unusable caches and header-override fallback. Both production collector configurations built successfully.
-
-Nine measured fresh processes plus one excluded process per configuration/workload: 1,200 checked rows, 1,080 measured. Five configurations are native348 arena/GC, cached native349 arena/GC, and Guile 3.0.10 (-O2, default JIT). All 480 cache-enabled process rows report zero source compilations; observed cache hits and native/fallback activity remain in the raw records. All 24 workloads and losses are included. Forty-eight separate first-cache process observations are saved in cold.json; these single observations are not nine-sample medians.
-
-Twelve scaling groups, three repeats each, compare 4 with 400 invocations. The 100× larger batch takes 83.0–99.9× longer. Builds/tests finished before idle measurement; scaling was a separate idle job. Every job used verified snapshots, one shared Mac lock, VJOBS=1, VFLAGS=-no-parallel and MAKEFLAGS=-j1.
+Twelve scaling groups, three repeats each, compare 4 with 400 invocations. The 100×
+larger batch takes 83.0–99.9× longer. Builds/tests finished before idle measurement;
+scaling was a separate idle job. Every job used verified snapshots, one shared Mac lock,
+VJOBS=1, VFLAGS=-no-parallel and MAKEFLAGS=-j1.
 
 Prepared microseconds per checked invocation:
 
@@ -72,6 +79,11 @@ Median first-call and whole-process milliseconds:
 | goops-dispatch-1k | 1.413 | 1.425 | 0.194 | 23.875 | 24.168 | 50.479 |
 | goops-allocate-200 | 0.221 | 0.222 | 0.107 | 14.784 | 14.826 | 50.230 |
 
-Prepared regressions above 5% are retained: unicode-scan-1k (arena: 1.166× prior time), closure-mutate-2k (gc: 1.068× prior time), values-consumer-1k (arena: 1.061× prior time). These observations need profiling; they are not discarded from the aggregate. The code-cache change targets compilation latency, and the prepared-speed goal remains open.
+Prepared regressions above 5% are retained: unicode-scan-1k (arena: 1.166× prior time),
+closure-mutate-2k (gc: 1.068× prior time), values-consumer-1k (arena: 1.061× prior
+time). The change targets compilation latency.
 
-Qualification/build: `vile-resume.iyvtmcd1`. Measurement: `vile-resume.vt4zp2_g`. Scaling: `vile-resume.0b93kmz3`. Source/compiler/tool/binary/image hashes, exact commands, raw records, idle evidence, logs and a focused patch are retained in recovery `validation/performance349`. This is a nine-sample iteration; the broad final comparison and the performance goal remain outstanding.
+Qualification/build: `vile-resume.iyvtmcd1`. Measurement: `vile-resume.vt4zp2_g`.
+Scaling: `vile-resume.0b93kmz3`. Source/compiler/tool/binary/image hashes, exact
+commands, raw records, idle evidence, logs and a focused patch are retained in recovery
+`validation/performance349`.

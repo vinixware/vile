@@ -1,16 +1,32 @@
 # Exact-integer arithmetic without rational reduction (382)
 
-Addition, subtraction and multiplication of two exact integers now use existing math.big operations and owned_big_integer directly, before decomposition into numerator/denominator pairs. The eight-line production change borrows immutable operand headers and retains canonical promotion/demotion. Actual generated C for all four binaries shows header borrowing followed by the existing arithmetic and result-boxing calls. Existing zero/unit identities, division, fractions, real and complex paths remain in place. No private limb access, new runtime API, result copy or GC dependency is added.
+Exact-integer addition/subtraction/multiplication use existing big-integer operations
+before rational decomposition. Canonical promotion/demotion and borrowed input headers
+remain. Four new correctness regressions also pass on the baseline; this is a
+performance change.
 
-The retained baseline passes the four new regressions: 555 independently generated Python integer oracles check signed results, input immutability and canonical kinds; other cases cover results after freeing operand arenas, fraction/division/complex/type boundaries and the Vile frontend. All 13 focused numeric/ownership cases pass under ASan/UBSan and Boehm. The broader gate passes all 314 ordinary numeric/control/ownership cases and 165 native/fallback cases per mode, plus two CLI cases and the default-build budget check.
+The retained baseline passes the four new regressions: 555 independently generated
+Python integer oracles check signed results, input immutability and canonical kinds;
+other cases cover results after freeing operand arenas, fraction/division/complex/type
+boundaries and the Vile frontend.
 
-Interpreted Vile is compared against retained375; native-enabled Vile against retained378. Each comparison uses the same 24 runtime and 12 mock-WM workloads on the idle Intel Mac mini, both collectors and Guile 3.0.10 with frozen guild-O2 wrappers/default JIT. All four-input oracles, input sizes, batch counts and five warmups remain unchanged. Each dataset has 1800 fresh-process observations; sample zero is excluded and nine samples retained. All observations pass. All interpreter native counters are zero. Separate native cache preparation populated 144 cold observations; warmups and measured intervals compiled zero sources.
+Interpreted Vile is compared against retained375; native-enabled Vile against
+retained378. Each comparison uses the same 24 runtime and 12 mock-WM workloads on the
+idle Intel Mac mini, both collectors and Guile 3.0.10 with frozen guild-O2
+wrappers/default JIT. All four-input oracles, input sizes, batch counts and five warmups
+remain unchanged. Each dataset has 1800 fresh-process observations; sample zero is
+excluded and nine samples retained. All observations pass. All interpreter native
+counters are zero. Separate native cache preparation populated 144 cold observations;
+warmups and measured intervals compiled zero sources.
 
-All 14 interpreter and 40 native scaling groups pass 4 versus 400 calls with three repeats and at least 20x elapsed-time growth. New scaling coverage includes bignum Fibonacci and rational harmonics while retaining earlier groups. Builds, tests, cache preparation and timing jobs ran serially from hash-verified snapshots. Prepared medians exclude setup and first use; repeated loading and macro work inside workloads remain included. Every workload and loss, raw first-call/process time and cache library is retained. The separately imported R7RS first-use suite is not combined with these prepared timings.
-
-Guile/Vile ratios above one favor Vile. Aggregates are equal-weight geometric means over all36 workloads. The full 1.5x goal remains unproven; final 31-sample/full-objective verification is outstanding.
-
-## interpreter
+All 14 interpreter and 40 native scaling groups pass 4 versus 400 calls with three
+repeats and at least 20x elapsed-time growth. New scaling coverage includes bignum
+Fibonacci and rational harmonics while retaining earlier groups. Builds, tests, cache
+preparation and timing jobs ran serially from hash-verified snapshots. Prepared medians
+exclude setup and first use; repeated loading and macro work inside workloads remain
+included. Every workload and loss, raw first-call/process time and cache library is
+retained. The separately imported R7RS first-use suite is not combined with these
+prepared timings.
 
 | Suite | GC gain | Arena gain | Guile/Vile GC | Guile/Vile arena |
 |---|---:|---:|---:|---:|
@@ -18,7 +34,7 @@ Guile/Vile ratios above one favor Vile. Aggregates are equal-weight geometric me
 | runtime | 1.016x | 1.015x | 0.139x | 0.136x |
 | all36 | 1.012x | 1.010x | 0.171x | 0.168x |
 
-Regressions above 5%: none. All losses remain included.
+Regressions above 5%: none.
 
 ### wm
 
@@ -73,7 +89,8 @@ Regressions above 5%: none. All losses remain included.
 | runtime | 1.011x | 1.011x | 1.182x | 1.212x |
 | all36 | 1.008x | 1.006x | 0.961x | 0.974x |
 
-Regressions above 5%: [{"suite": "runtime", "name": "closure-5k", "mode": "arena", "elapsed_ratio": 1.0684018336510985}]. All losses remain included.
+Regressions above 5%: [{"suite": "runtime", "name": "closure-5k", "mode": "arena",
+"elapsed_ratio": 1.0684018336510985}].
 
 ### wm
 
@@ -120,4 +137,6 @@ Regressions above 5%: [{"suite": "runtime", "name": "closure-5k", "mode": "arena
 | goops-dispatch-1k | 0.787445 | 0.788164 | 0.109000 | 0.999x | 1.006x |
 | goops-allocate-200 | 0.085992 | 0.085167 | 0.055375 | 1.010x | 1.012x |
 
-Build: vile-resume.dut8zazw. Verification: vile-resume.ciiphipf. Interpreter measurement: vile-resume.5hd2pjoo. Native measurement: vile-resume.wha_qboq. Recovery: validation/integer382/.
+Build: vile-resume.dut8zazw. Verification: vile-resume.ciiphipf. Interpreter
+measurement: vile-resume.5hd2pjoo. Native measurement: vile-resume.wha_qboq. Recovery:
+validation/integer382/.

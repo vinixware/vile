@@ -20,5 +20,5 @@ nonintegral rational operands are expected errors. Ordinary / and rational
 rounding retain full exact-rational expectations. Nonfinite source literals are
 not assumed: fixture expressions construct them through string->number.
 
-The former negative-large-square-root error now has an exact complex result,
-independently derived with Python math.isqrt. All 1241 cases remain present.
+Negative large perfect-square roots have exact complex expectations derived
+with Python math.isqrt.

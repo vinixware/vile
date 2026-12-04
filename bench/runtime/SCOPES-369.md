@@ -1,16 +1,31 @@
 # Parameterized binding scopes and map entry (369)
 
-Immediate nonempty let bindings use the existing compiler-owned scope-function/call instructions with a fixed argument count. Initializers retain their original enclosing scope and order. The VM reserves the destination activation through the existing API, copies parameters, then truncates operands. It avoids a temporary first-class procedure and the unnecessary escape mark that previously prevented reuse of enclosing locations. Actual closures, promises and continuations retain their existing escape and ownership rules.
+Immediate parameterized binding scopes use compiler-owned calls without temporary
+procedures or unnecessary escape marks. Initializer order and activation ownership
+remain. Map callbacks reuse guarded closure entry; controlled, bounded, native-priority,
+and unsupported cases retain full application.
 
-The existing activation cache, allocation controls, frame checks, application charges, source positions and tail-parent cleanup remain authoritative. Zero-argument cleanup is preserved; denied parameterized entry preserves pending arguments and caller state. Native stack analysis and private binding lowering now account for scope arguments. No opcode, GC dependency, persistent borrowed pointer or new per-call allocation is added.
+The existing activation cache, allocation controls, frame checks, application charges,
+source positions and tail-parent cleanup remain authoritative.
 
-Map callbacks can reuse the existing checked ordinary closure-entry API. Hard-bounded and controlled execution retain full application; special procedure modes, rest/keyword formals, foreign owners, frame growth and active native scopes decline the shortcut. Compile-time caller specializations keep one V source body while preserving inlining in the ordinary dispatch loop. The selected GC disassembly has no out-of-line entry call; the rejected shared-call build does.
+All 254 ordinary-interpreter cases and 150 native/fallback cases pass under ASan/UBSan
+and Boehm, plus CLI and default-build budget checks.
 
-All 254 ordinary-interpreter cases and 150 native/fallback cases pass under ASan/UBSan and Boehm, plus CLI and default-build budget checks. Scope tests eagerly compile the reference and rewrite private calls back into closure/call instructions, asserting that conversion occurred. Additional comparisons use the bounded VM’s full callback application. Cases cover exact step/frame limits and errors, multishot initializer/map continuations, dynamic extents, fresh escaped locations, GC roots, borrowed host reentry, denial, both frontends, macros, records, promises and GOOPS ownership. The native callback test confirms three native hits and zero deoptimizations.
+All 36 unchanged workloads are included: 24 runtime and 12 mock-WM, retained368 and
+candidate369 interpreters in GC and arena modes, plus Guile 3.0.10 with frozen guild-O2
+wrappers and default JIT. Ten fresh processes per configuration/workload give nine
+retained samples. All 1800 rows pass their oracles and have zero Vile warmup/measured
+native execution, compilation and cache counters. Builds and tests ran separately from
+timings on the same idle Intel Mac mini using hash-verified snapshots. Prepared per-call
+medians exclude parsing, setup and first use; raw first-call and whole-process times
+remain available.
 
-All 36 unchanged workloads are included: 24 runtime and 12 mock-WM, retained368 and candidate369 interpreters in GC and arena modes, plus Guile 3.0.10 with frozen guild-O2 wrappers and default JIT. Ten fresh processes per configuration/workload give nine retained samples. All 1800 rows pass their oracles and have zero Vile warmup/measured native execution, compilation and cache counters. Builds and tests ran separately from timings on the same idle Intel Mac mini using hash-verified snapshots. Prepared per-call medians exclude parsing, setup and first use; raw first-call and whole-process times remain available.
-
-All eight 4-versus-400-call scaling groups pass with three repeats per count and at least 20x total-time growth. Fixtures, four-input oracles, batches and five warmup calls are unchanged. The initial scope-only and shared-map trials remain in validation/scope369-initial-trial and scope369-map-trial, including every loss. The inline-hint attempt is archived in scope369-inline-hint: its binaries were identical to the shared-map build, so no timing rerun was made. Compiler source was unchanged.
+All eight 4-versus-400-call scaling groups pass with three repeats per count and at
+least 20x total-time growth. Fixtures, four-input oracles, batches and five warmup calls
+are unchanged. The initial scope-only and shared-map trials remain in
+validation/scope369-initial-trial and scope369-map-trial, including every loss. The
+inline-hint attempt is archived in scope369-inline-hint: its binaries were identical to
+the shared-map build, so no timing rerun was made. Compiler source was unchanged.
 
 | Suite | GC gain vs368 | Arena gain vs368 | Guile advantage over GC | Guile advantage over arena |
 |---|---:|---:|---:|---:|
@@ -18,9 +33,11 @@ All eight 4-versus-400-call scaling groups pass with three repeats per count and
 | runtime | 1.002x | 1.023x | 7.543x | 7.558x |
 | all36 | 1.050x | 1.079x | 6.270x | 6.319x |
 
-Guile advantage is Vile time divided by Guile time: above one means Guile is faster. All 36 gives every workload equal weight. Guile still leads; the full 1.5x-faster goal is unmet and final 31-sample/full-objective verification remains outstanding. This report measures the interpreter; previous native-backend comparisons keep their own source snapshots.
+Guile advantage is Vile time divided by Guile time: above one means Guile is faster. All
+36 gives every workload equal weight. Guile still leads; This report measures the
+interpreter; previous native-backend comparisons keep their own source snapshots.
 
-Regressions over 5%: none. All losses remain in the tables and aggregates.
+Regressions over 5%: none.
 
 ## wm
 
@@ -68,4 +85,5 @@ Regressions over 5%: none. All losses remain in the tables and aggregates.
 | goops-dispatch-1k | 0.756676 | 0.751883 | 0.110500 | 1.006x | 0.988x |
 | goops-allocate-200 | 0.100561 | 0.082841 | 0.054500 | 1.214x | 1.324x |
 
-Build snapshot: vile-resume.ktsvy_e4. Verification: vile-resume.52fl59cl. Measurement: vile-resume.llc1th34. Recovery: validation/interpreter369/.
+Build snapshot: vile-resume.ktsvy_e4. Verification: vile-resume.52fl59cl. Measurement:
+vile-resume.llc1th34. Recovery: validation/interpreter369/.

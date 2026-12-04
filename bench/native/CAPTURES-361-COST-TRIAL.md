@@ -1,8 +1,14 @@
 # Staged captures: entry-cost trial (361)
 
-The cost check was verified by 85 fresh sanitizer cases and 85 Boehm cases. Both CLI functions, default budget test and production collector builds passed. All 1,800 comparison rows, 144 population observations and 22 scaling groups passed. All native timing/scaling processes compiled zero sources.
+Rejected intermediate trial. The tiny-mutator cost check restores dynamic-wind
+performance, but later scalar/vector regressions expose an incorrect read-only
+capture-alias merge. The [final version](CAPTURES-361.md) separates read-only providers
+by lexical selector.
 
-This trial is not the retained final version: subsequent independent regressions exposed a read-only capture-alias bug when an unrelated cell was writable. Both scalar and vector cases fail on this snapshot. The fix separates read-only providers by lexical selector; new 87-case qualification is in progress. The initial cost fix did restore dynamic-wind, and all data remain archived.
+The cost check was verified by 85 fresh sanitizer cases and 85 Boehm cases. Both CLI
+functions, default budget test and production collector builds passed. All 1,800
+comparison rows, 144 population observations and 22 scaling groups passed. All native
+timing/scaling processes compiled zero sources.
 
 | Workload | 360 GC ms | Trial GC ms | Guile ms | GC gain vs360 | Arena gain vs360 |
 |---|---:|---:|---:|---:|---:|

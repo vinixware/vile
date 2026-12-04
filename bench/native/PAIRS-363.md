@@ -1,25 +1,30 @@
 # Native borrowed integer-list inputs (363)
 
-Existing finite proper integer lists can enter eligible native graphs through the existing private pair pool. The importer and generated code share one C pair declaration. Input pairs remain unchanged; copied cells never escape to the VM. Arguments, globals and captures refresh on each entry, and repeated lexical capture selectors reuse their import. Native list identity and pair mutation remain unsupported. Returning or storing a private list uses the original VM replay path, preserving the original pair or tail identity.
+Proper integer-list inputs copy into the native private pair pool shared with `cons`
+(4,096 cells). Cyclic, oversized, malformed, or noninteger inputs decline. Failed import
+disables further list imports for that plan/scope. Private pairs cannot escape; replay
+preserves source-list identity.
 
-Import and private cons share the same bounded 4,096-cell arena pool. Malformed, cyclic, oversized or non-integer lists decline before native execution. A failed bounded import prevents further pair imports for that plan in the current scope, avoiding quadratic copies during VM tail recursion. Scalar and nil calls remain eligible. Graphs that do not read list contents skip pair imports. Vector callbacks keep their existing strict scalar decoder. No per-node heap allocation, GC dependency or VM operation was introduced; existing native function signatures and value layouts remain unchanged.
+All 1,800 comparison results passed on the same idle Intel i3 Mac mini: 36 unchanged
+workloads × five configurations × ten fresh processes, nine retained. Configurations are
+retained362 and new363 with arena/Boehm, plus Guile 3.0.10 with unchanged guild-O2
+wrappers and default JIT. One locked serial job ran from hash-verified snapshots,
+separately from builds/tests. All 144 cache-population observations are separate; all
+1,440 native comparison processes compiled zero sources. Prepared medians exclude setup
+and first use; raw first-call and whole-process times remain available.
 
-Captured scalar writes remain staged and vector writes journaled until the result validates. Overflow, pool exhaustion and unsupported pair publication discard or restore speculative effects before replay. The VM source pairs are never modified.
-
-The 3,000-element nonempty-fold regression fails retained362 and passes the candidate in one native entry. All 114 native tests passed freshly under ASan/UBSan and Boehm, alongside both production builds, CLI tests and the default-build budget check. Coverage includes 4,096-cell inputs, 4,095 imports plus private cons, combined input capacity, aliases, mutable and rebound globals/captures, same-code environments, GC between entries, malformed/cyclic inputs, scalar/nil calls after rejection, tail identity, private-list publication, overflow after scalar/vector writes, both frontends and instruction budgets.
-
-All 1,800 comparison results passed on the same idle Intel i3 Mac mini: 36 unchanged workloads × five configurations × ten fresh processes, nine retained. Configurations are retained362 and new363 with arena/Boehm, plus Guile 3.0.10 with unchanged guild-O2 wrappers and default JIT. One locked serial job ran from hash-verified snapshots, separately from builds/tests. All 144 cache-population observations are separate; all 1,440 native comparison processes compiled zero sources. Prepared medians exclude setup and first use; raw first-call and whole-process times remain available. All cases, oracles and losses are included.
-
-All 28 scaling groups passed 4 versus 400 calls, three repetitions per count, requiring total-time ratios above 20 and zero native compilations. Completed samples are journaled in the same source/cache context.
+All 28 scaling groups passed 4 versus 400 calls, three repetitions per count, requiring
+total-time ratios above 20 and zero native compilations.
 
 | Suite | GC gain vs362 | Arena gain vs362 | Guile/new GC | Guile/new arena |
 |---|---:|---:|---:|---:|
 | wm | 0.996× | 0.995× | 0.438× | 0.417× |
 | numeric | 1.099× | 1.105× | 0.652× | 0.656× |
 
-The [initial trial](PAIRS-363-INITIAL-TRIAL.md) preserves the earlier measurements before the shared C pair declaration. Guile/Vile ratios above one favor Vile. The requested full 1.5× advantage remains unproven; the final 31-sample and full-objective gates are outstanding.
+The [initial trial](PAIRS-363-INITIAL-TRIAL.md) preserves the earlier measurements
+before the shared C pair declaration. Guile/Vile ratios above one favor Vile.
 
-Regressions over 5% against362: none. All losses remain in the tables and aggregates.
+Regressions over 5% against362: none.
 
 ## wm
 
@@ -67,4 +72,5 @@ Regressions over 5% against362: none. All losses remain in the tables and aggreg
 | goops-dispatch-1k | 0.782586 | 0.783387 | 0.110250 | 0.999× | 0.990× |
 | goops-allocate-200 | 0.115284 | 0.113643 | 0.054625 | 1.014× | 1.001× |
 
-Build: `vile-resume.9zg4odtw`. Verification: `vile-resume.6inliw4p`. Measurement: `vile-resume.fa49u1wf`. Recovery: `validation/pairs363/`.
+Build: `vile-resume.9zg4odtw`. Verification: `vile-resume.6inliw4p`. Measurement:
+`vile-resume.fa49u1wf`. Recovery: `validation/pairs363/`.

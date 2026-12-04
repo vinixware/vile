@@ -1,22 +1,41 @@
 # Budgeted multiple-values forwarding (401)
 
-Private tail values calls with at least two arguments may now forward their handles to the immediate call-with-values consumer when at least two instruction charges remain. Those charges preserve the bridge opcode and consumer application. At a denied or near-limit boundary, the original packet path runs without modifying the destination. Unlimited execution keeps the retained400 handoff. External evaluation control, bounded owners, active native execution, single-step control and other ineligible callers retain their previous paths.
+Private tail multiple-value forwarding is enabled with at least two instruction charges
+remaining; near-limit cases retain the packet path. The default one-million-step
+allocation fixture falls from 12,433/1,121,233 bytes at 100/10,000 iterations to about
+1,233/1,234 bytes. This fixture is separate from the unlimited prepared suite.
 
-The only runtime change is the eligibility predicate in scheme/values_forward.v. The existing buffer, ownership rules, finish_call and iterative application loop are reused. No fields, allocation, recursion, compiler changes or GC dependency are added. Options keeps its default one-million-step instruction budget.
+All 93 focused checks pass per ordinary/native sanitizer/Boehm configuration (372
+checks).
 
-The separate repeated-call allocation fixture retains 12,433 bytes at 100 iterations and 1,121,233 bytes at 10,000 on retained400 under that default budget. This revision retains 1,233 and about 1,234 bytes across all four configurations. These are fixed producer/consumer allocation checks, separate from the prepared performance workloads.
+Final qualification passes 422 ordinary and 351 native checks per sanitizer/Boehm mode,
+plus two CLI checks and one default-build budget check (1,549 checks).
 
-All 93 focused checks pass per ordinary/native sanitizer/Boehm configuration (372 checks). The two added tests cover zero/one/two remaining instruction charges and bounded retained allocation with the default budget. Existing independent single-step comparisons cover each limit, result, error and side effect; continuation, large-argument, nested-consumer, ownership and rejected-handoff cases also pass. All four baseline probes pass per configuration; no failing functional baseline is claimed.
+All six exact production C outputs differ from their retained400 counterparts only in
+the handoff budget predicate among the audited helpers.
 
-Final qualification passes 422 ordinary and 351 native checks per sanitizer/Boehm mode, plus two CLI checks and one default-build budget check (1,549 checks). Exact compatible focused groups seed the full gate only after source/log hash checks; new combinations compile again. Completed phases and checkpoints are preserved.
+The unchanged frozen36 comparisons use the same idle Intel Mac mini, Guile 3.0.10, guild
+-O2/default JIT, 24 runtime plus 12 mock-WM workloads, both collectors, original
+batches, five warmups and pinned inputs/oracles. Each engine has 5,760 observations, 31
+retained rounds plus uniformly excluded round0, 144 separate preparations and 46
+passing4-vs400 scaling groups (minimum elapsed growth20x). All 4,608 before/after native
+hit/deopt pairs match; ordinary interpreter native/cache counters are zero. Native
+warmup/measured compilations are zero. Builds, tests, preparation, timing and analysis
+run separately under the shared Mac lock from hash-verified snapshots. Every workload
+and regression remains in the equal-weight geometric means.
 
-All six exact production C outputs differ from their retained400 counterparts only in the handoff budget predicate among the audited helpers. Application, both dispatchers, cached closure entry, activation, finish_call, charge, push and file-return C match after narrowly normalizing discard identifiers. The before/after default-budget measurement function also matches and explicitly keeps the 1,000,000-step limit. Standard production layouts match retained400 in all four variants (Function: 368 bytes). Symbol-bounded assembly and CFG evidence are retained; incomplete CFGs have no quantitative instruction totals. Code eligibility and allocation checks do not establish elapsed speed.
+The extra default-budget comparison uses only the original frozen values-consumer-1k
+workload and its original12-call batch/five warmups. Before and after use the same
+separate interpreted driver with default 1M steps. It records 160 observations (31
+retained rounds plus round0), four separate preparations and four 1-vs12 scaling groups
+requiring 8x elapsed growth to stay within the budget. Its results are never merged into
+frozen36. R7RS compatibility and smoke timings also remain separate; no full R7RS
+performance aggregate is claimed.
 
-The unchanged frozen36 comparisons use the same idle Intel Mac mini, Guile 3.0.10, guild -O2/default JIT, 24 runtime plus 12 mock-WM workloads, both collectors, original batches, five warmups and pinned inputs/oracles. Each engine has 5,760 observations, 31 retained rounds plus uniformly excluded round0, 144 separate preparations and 46 passing4-vs400 scaling groups (minimum elapsed growth20x). All 4,608 before/after native hit/deopt pairs match; ordinary interpreter native/cache counters are zero. Native warmup/measured compilations are zero. Builds, tests, preparation, timing and analysis run separately under the shared Mac lock from hash-verified snapshots. Every workload and regression remains in the equal-weight geometric means.
-
-The extra default-budget comparison uses only the original frozen values-consumer-1k workload and its original12-call batch/five warmups. Before and after use the same separate interpreted driver with default 1M steps. It records 160 observations (31 retained rounds plus round0), four separate preparations and four 1-vs12 scaling groups requiring 8x elapsed growth to stay within the budget. Its results are never merged into frozen36. R7RS compatibility and smoke timings also remain separate; no full R7RS performance aggregate is claimed.
-
-Ratios above one favor the candidate or Vile. Confidence intervals use 2,000 deterministic paired-round percentile resamples; frozen36 seed 393031 and separate budget-case seed 401031. These intervals describe the observed process variation, not unseen programs. The overall interpreted 1.5x-over-Guile goal remains unmet.
+Ratios above one favor the candidate or Vile. Confidence intervals use 2,000
+deterministic paired-round percentile resamples; frozen36 seed 393031 and separate
+budget-case seed 401031. These intervals describe the observed process variation, not
+unseen programs.
 
 | Engine | Suite | GC gain vs400 | Arena gain vs400 | Guile/Vile GC | Guile/Vile arena |
 |---|---|---:|---:|---:|---:|
@@ -32,7 +51,11 @@ Ratios above one favor the candidate or Vile. Confidence intervals use 2,000 det
 |interpreter|0.9982–0.9998x|1.0003–1.0023x|0.2020–0.2026x|0.1980–0.1986x|
 |native|0.9952–1.0009x|0.9983–1.0011x|1.1498–1.1572x|1.1698–1.1745x|
 
-The unlimited comparison is effectively unchanged: interpreted GC takes about 0.11% longer, while arenas gain about 0.12%. Native changes are below 0.1%, with intervals including parity. The separate positive-budget values case gains 39.6% with GC and 25.0% with arenas; Guile still runs that case about 96x faster than GC Vile. This revision is retained for its default-budget allocation reduction and targeted speed gain.
+The unlimited comparison is effectively unchanged: interpreted GC takes about 0.11%
+longer, while arenas gain about 0.12%. Native changes are below 0.1%, with intervals
+including parity. The separate positive-budget values case gains 39.6% with GC and 25.0%
+with arenas; Guile still runs that case about 96x faster than GC Vile. This revision is
+retained for its default-budget allocation reduction and targeted speed gain.
 
 ## Separate default-budget values workload
 
@@ -45,7 +68,7 @@ The unlimited comparison is effectively unchanged: interpreted GC takes about 0.
 
 ## Observed regressions
 
-All measured losses remain included; these cases exceed 5% elapsed regression. Causes are unproven.
+Cases with more than 5% elapsed regression are listed below; causes are unproven.
 
 | Engine | Suite | Workload | Collector | Elapsed increase |
 |---|---|---|---|---:|
@@ -143,4 +166,7 @@ All measured losses remain included; these cases exceed 5% elapsed regression. C
 |values-consumer-1k|0.001554|0.001558|0.004417|0.997x|1.001x|
 |vector-update-2k|0.058960|0.059097|0.016167|0.998x|1.001x|
 
-Build:`vile-resume.35o52qt1`. Final gate:`vile-resume.ly5ziroo`. Preparation/measurement:`vile-resume.dcnyj7xn`. Recovery:`validation/budget-values401/`. Source/patch, six production binaries/C/ASM/CFGs, raw matrices/caches, frozen inputs, allocation records and baseline/focus/full results are preserved.
+Build:`vile-resume.35o52qt1`. Final gate:`vile-resume.ly5ziroo`.
+Preparation/measurement:`vile-resume.dcnyj7xn`. Recovery:`validation/budget-values401/`.
+Source/patch, six production binaries/C/ASM/CFGs, raw matrices/caches, frozen inputs,
+allocation records and baseline/focus/full results are preserved.

@@ -1,9 +1,28 @@
-The runtime uses Unicode17.0.0 consistently. It vendors utf8proc2.11.0 (MIT/expat plus its Unicode license) and libgrapheme3.0.0's case/word subset (ISC plus its Unicode data license). The15 unmodified runtime files and every checksum are in vendor-manifest.json. All five upstream C source files are included once by scheme/unicode_backend.c, with private symbol prefixes; V links this source relative to @DIR. There is no system library, configure, download, Python or generator requirement for normal builds.
+# Unicode data
 
-Run `python3 tools/unicode/generate.py` to verify generated files offline, or add `--write` to regenerate them. This maintainer step uses Python stdlib, a C99 compiler and POSIX make. Required upstream generator sources, licenses and checksummed17 data are included here. The upstream word generator also consumes emoji-data.txt; its generated tables must not be regenerated without that file. data-manifest.json fixes exact bytes of the nine official input/conformance files. Regeneration checks those hashes before doing work and verifies both upstream headers, V fixed tables and independent scalar golden checksums.
+Vile uses Unicode 17.0.0, with utf8proc 2.11.0 (MIT/Unicode licenses) and the
+case/word subset of libgrapheme 3.0.0 (ISC/Unicode licenses). The 15 unmodified
+runtime files are hashed in `vendor-manifest.json`. `scheme/unicode_backend.c`
+includes the five C sources with private symbol prefixes; normal builds need
+no system Unicode library, download, Python, or generation step.
 
-The simple-fold table uses C/S CaseFolding entries; the full fold backend uses C/F and ignores Turkic T entries. Its104 multi-scalar mappings expand to at most3 scalars. Alphabetic/White_Space/digit data fills gaps in public backend APIs. Exhaustive golden tests also check Uppercase/Lowercase and simple case maps against official data. One explicit adapter keeps scalar sharp S unchanged for upper/title, matching UnicodeData17; utf8proc's additional reverse capital-sharp-S mapping is not used for those character procedures. Full string casing retains SS/Ss expansion.
+## Regenerate
 
-String case conversion reuses libgrapheme's full mapping, Final_Sigma and word implementation. Its stale README conformance paragraph is not a version declaration: the release Makefile and bundled/generated files specify17. Normalization reuses utf8proc's caller-buffer API without writing a replacement algorithm. Short result buffers and fold cursors stay on the stack; large scratch and malformed-input sanitation use lexically freed stdlib arenas. Output bytes are copied once into the existing owning Buffer. Current V may promote that Buffer owner header for a changed output; no allocation-free transformation claim is made. Prepared scalar/stream comparison/hash paths allocate nothing.
+```sh
+python3 tools/unicode/generate.py         # verify offline
+python3 tools/unicode/generate.py --write # regenerate
+```
 
-The runtime payload is2,902,945 source bytes excluding this maintainer/fixture material and private shim. Source bytes are not resident memory or incremental executable size. Unicode18 is not claimed. Updating the Unicode version requires updating both upstream engines and all input data, regeneration, complete normalization/word tests and scalar/fold/hash ownership gates together.
+This maintainer step needs Python stdlib, a C99 compiler, and POSIX make.
+`data-manifest.json` fixes the nine input/conformance files, including
+`emoji-data.txt` required by the word generator. Hashes are checked before
+regeneration; upstream headers, V tables, and scalar golden checksums are verified.
+
+Simple folding uses CaseFolding C/S entries; full folding uses C/F and ignores
+Turkic T mappings. Character upper/titlecase keeps scalar sharp S unchanged;
+full string casing expands it. String casing uses libgrapheme's full mappings,
+Final_Sigma, and word boundaries. Normalization uses utf8proc's caller-buffer API.
+Folding/comparison/hashing does not implicitly normalize.
+
+Update both engines, input data, generated files, and normalization/word/scalar/
+fold/hash tests together when changing Unicode versions. Retain their licenses.

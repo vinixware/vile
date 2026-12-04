@@ -1,23 +1,33 @@
 # Native private named loops: loop-only trial (362)
 
-Compiler-generated named-let wrappers can lower to private native locals. The existing nonescaping-helper proof checks every loop-procedure use. Eligible self tail calls move evaluated arguments and jump back to the loop entry, including calls through private binding helpers. Internal definitions reset on every iteration. Non-tail recursion, escaping or rebound loop procedures, unsupported operations and host budgets retain interpreter behavior.
+Rejected loop-only trial: private named loops flatten to locals/backward jumps, but
+captured-counter and higher-order workloads regress. The [retained
+version](LOOPS-362.md) changes entry policy and guarded procedure dispatch.
 
-Normalization removes only the exact compiler wrapper and adjusts lexical references in its descendants. The original VM bytecode remains unchanged for replay. No new VM operation, environment allocation or GC dependency is introduced. Native capture staging and vector rollback remain in force.
+All 98 native cases passed freshly under ASan/UBSan and Boehm.
 
-All 98 native cases passed freshly under ASan/UBSan and Boehm. The CLI checks, default-build budget regression, and both production collector builds passed. New coverage includes initializer order, nested and sequential loops, implicit Vile tail calls, pending non-tail work, per-iteration uninitialized locals, escaped/rebound self bindings, rollback after writes, and full-state interpreter comparisons for the actual WM focus/layout/scoring roots.
+The same idle Intel i3 Mac mini ran all 24 runtime and 12 mock-WM workloads serially
+from hash-verified snapshots, separately from builds/tests. Retained361 and candidate362
+each use arena/Boehm, alongside Guile 3.0.10 with unchanged guild-O2 wrappers and
+default JIT. All 1,800 comparison results passed: nine retained fresh processes plus one
+excluded sample per workload/configuration. All 144 cache-population observations are
+separate; all 1,440 native comparison processes compiled zero sources. Prepared medians
+exclude setup and first use; raw first-call and process durations remain available.
 
-The same idle Intel i3 Mac mini ran all 24 runtime and 12 mock-WM workloads serially from hash-verified snapshots, separately from builds/tests. Retained361 and candidate362 each use arena/Boehm, alongside Guile 3.0.10 with unchanged guild-O2 wrappers and default JIT. All 1,800 comparison results passed: nine retained fresh processes plus one excluded sample per workload/configuration. All 144 cache-population observations are separate; all 1,440 native comparison processes compiled zero sources. Prepared medians exclude setup and first use; raw first-call and process durations remain available. All original workloads and oracles remain included.
-
-All 26 scaling groups passed 4 versus 400 calls, three repetitions per count, with total-time ratios above 20 and zero native compilations. Completed samples are journaled in the same source/cache context.
+All 26 scaling groups passed 4 versus 400 calls, three repetitions per count, with
+total-time ratios above 20 and zero native compilations.
 
 | Suite | GC gain vs361 | Arena gain vs361 | Guile/new GC | Guile/new arena |
 |---|---:|---:|---:|---:|
 | wm | 1.294× | 1.318× | 0.436× | 0.417× |
 | numeric | 1.043× | 1.034× | 0.578× | 0.571× |
 
-Guile/Vile ratios above one favor Vile. The requested full 1.5× advantage remains unproven; the final 31-sample and full-objective gates are outstanding.
+Guile/Vile ratios above one favor Vile.
 
-Regressions over 5% against361: numeric/bignum-fib-200 (gc, 1.081× elapsed); numeric/rational-harmonic-80 (gc, 1.072× elapsed); numeric/closure-mutate-2k (gc, 1.756× elapsed); numeric/closure-mutate-2k (arena, 1.926× elapsed); numeric/higher-order-2k (gc, 1.065× elapsed); numeric/higher-order-2k (arena, 1.102× elapsed). All losses remain in the tables and aggregates.
+Regressions over 5% against361: numeric/bignum-fib-200 (gc, 1.081× elapsed);
+numeric/rational-harmonic-80 (gc, 1.072× elapsed); numeric/closure-mutate-2k (gc, 1.756×
+elapsed); numeric/closure-mutate-2k (arena, 1.926× elapsed); numeric/higher-order-2k
+(gc, 1.065× elapsed); numeric/higher-order-2k (arena, 1.102× elapsed).
 
 ## wm
 
@@ -65,6 +75,5 @@ Regressions over 5% against361: numeric/bignum-fib-200 (gc, 1.081× elapsed); nu
 | goops-dispatch-1k | 0.784161 | 0.779966 | 0.109125 | 1.005× | 1.003× |
 | goops-allocate-200 | 0.113305 | 0.113475 | 0.055000 | 0.998× | 1.009× |
 
-Candidate binaries: `vile-resume.hai8j_n2/loops362`. Measurement snapshot: `vile-resume.071w_i2f`. Recovery archive: `validation/loops362-loop-trial/`.
-
-This loop-only trial is not retained: captured-counter and higher-order regressions require investigation. The complete comparison is preserved here.
+Candidate binaries: `vile-resume.hai8j_n2/loops362`. Measurement snapshot:
+`vile-resume.071w_i2f`. Recovery archive: `validation/loops362-loop-trial/`.

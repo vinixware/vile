@@ -1,17 +1,27 @@
 # Vector-read dispatch results (355)
 
-Retained ordinary-dispatch fast path for valid `vector-ref` calls. It checks the live primitive identity, VM owner, extension state, operand tags and index bounds. Bounded VMs and rejected operands retain the full dispatcher. It returns all value kinds, including unspecified values, without allocation.
+Valid ordinary `vector-ref` calls use a checked dispatch shortcut. Bounded VMs and
+rejected operands keep the full dispatcher. Native generated code/ABI is unchanged.
+Native persistence is off in these measurements.
 
-Both sanitizer and Boehm builds passed 22 focused tests, including both frontends, primitive rebinding, saved aliases, vector mutation, scalar/compound identity, errors and exact step-budget boundaries against the bounded VM dispatcher.
+Both sanitizer and Boehm builds passed 22 focused tests, including both frontends,
+primitive rebinding, saved aliases, vector mutation, scalar/compound identity, errors
+and exact step-budget boundaries against the bounded VM dispatcher.
 
-Compared on the same idle Intel i3 Mac mini, one locked job at a time, from hash-verified snapshots. Each workload/configuration has nine measured fresh processes plus one excluded process; all 1,800 checked samples passed. Prepared medians include the workload but exclude setup and first-use native compilation. Native persistence was off for both versions. All cases and native fallbacks remain included. Only `scheme/machine.v` changed in runtime sources; native generated code and ABI remain identical, so existing native scaling checks remain applicable.
+Compared on the same idle Intel i3 Mac mini, one locked job at a time, from
+hash-verified snapshots. Each workload/configuration has nine measured fresh processes
+plus one excluded process; all 1,800 checked samples passed. Prepared medians include
+the workload but exclude setup and first-use native compilation. Native persistence was
+off for both versions. Only `scheme/machine.v` changed in runtime sources; native
+generated code and ABI remain identical, so existing native scaling checks remain
+applicable.
 
 | Suite | GC gain vs before | Arena gain vs before | Guile/after GC | Guile/after arena |
 |---|---:|---:|---:|---:|
 | wm | 1.096× | 1.087× | 0.155× | 0.144× |
 | numeric | 1.008× | 0.991× | 0.349× | 0.342× |
 
-Ratios above one favor Vile. These results do not establish the requested 1.5× overall advantage over Guile 3.
+Ratios above one favor Vile.
 
 ## wm
 
@@ -59,6 +69,7 @@ Ratios above one favor Vile. These results do not establish the requested 1.5× 
 | goops-dispatch-1k | 0.790 | 0.788 | 0.110 | 1.002× | 0.981× | 0.140× |
 | goops-allocate-200 | 0.113 | 0.113 | 0.055 | 0.999× | 0.990× | 0.483× |
 
-The raw records also retain first-call and whole-process times. This is a nine-sample iteration; the final 31-sample gate remains outstanding.
+The raw records also retain first-call and whole-process times.
 
-Build snapshot: `vile-resume.3r5bc2_h`. Measurement snapshot: `vile-resume.eme6x4l7`. Raw archive: `validation/vector355/` in the recovery directory.
+Build snapshot: `vile-resume.3r5bc2_h`. Measurement snapshot: `vile-resume.eme6x4l7`.
+Raw archive: `validation/vector355/` in the recovery directory.

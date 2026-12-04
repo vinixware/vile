@@ -1,14 +1,27 @@
 # Ordinary primitive reads (368)
 
-Valid ordinary primitive reads avoid argument slicing and the general primitive/arity dispatchers inside the existing application path. Supported operations are pair access, simple tag predicates, lengths, character-to-integer, string-ref and bytevector-u8-ref. The actual primitive mode, owner, extension state, argument count and operand domain remain checked. Invalid calls, foreign owners, extended primitives, hard-bounded VMs and unspecified pair results retain the original primitive path.
+Valid ordinary pair/tag/length/string/byte reads bypass argument slicing and general
+primitive dispatch. Live identity/owner/domain/budget checks remain, and rejected calls
+use the original path. Unicode lookup and full-width index handling are reused.
 
-The application still performs its original charge, owner/protocol checks, result publication, stack cleanup and tail return. Dispatch and arithmetic operand fusion are unchanged from retained367. The existing Unicode cursor, UTF-8 decoder, character validation, value constructors and full-width index checks remain authoritative. No opcode, JIT, persistent borrowed pointer, GC dependency or new per-call allocation is added. Control polling still occurs at the original instruction boundaries.
+All 131 relevant ordinary-interpreter cases and 147 native/fallback cases pass under
+ASan/UBSan and Boehm, plus CLI and default-build budget checks.
 
-All 131 relevant ordinary-interpreter cases and 147 native/fallback cases pass under ASan/UBSan and Boehm, plus CLI and default-build budget checks. Four new read tests compare ordinary execution against the hard-bounded VM’s independent full primitive path, including results, errors, source locations and exact virtual charges at every budget from 0 through 47. Cases cover Unicode cursor mutation, large indexes, aliases and binding changes, both frontends, foreign ownership and GC roots.
+All 36 unchanged workloads are included: 24 runtime and 12 mock-WM, retained367 and
+candidate368 interpreters in GC and arena modes, plus Guile 3.0.10 with frozen guild-O2
+wrappers and default JIT. Ten fresh processes per configuration/workload give nine
+retained process samples. All 1800 checked rows pass their oracles and have zero Vile
+warmup/measured native entry, compilation and cache counters. Builds and tests were
+separate from timings on the same idle Intel Mac mini using hash-verified snapshots.
+Prepared per-call medians exclude parsing, setup and first use; raw first-call and
+whole-process times remain available.
 
-All 36 unchanged workloads are included: 24 runtime and 12 mock-WM, retained367 and candidate368 interpreters in GC and arena modes, plus Guile 3.0.10 with frozen guild-O2 wrappers and default JIT. Ten fresh processes per configuration/workload give nine retained process samples. All 1800 checked rows pass their oracles and have zero Vile warmup/measured native entry, compilation and cache counters. Builds and tests were separate from timings on the same idle Intel Mac mini using hash-verified snapshots. Prepared per-call medians exclude parsing, setup and first use; raw first-call and whole-process times remain available.
-
-All eight 4-versus-400-call scaling groups pass with three repeats per count and at least 20x total-time growth. Fixtures, four-input oracles, batches and five warmup calls are unchanged. Three rejected dispatch/fusion experiments remain archived separately with all source and losses: validation/interpreter368-initial-trial, interpreter368-outlined-trial and interpreter368-isolated-trial. The current change operates inside application and removes those read hooks from dispatch.
+All eight 4-versus-400-call scaling groups pass with three repeats per count and at
+least 20x total-time growth. Fixtures, four-input oracles, batches and five warmup calls
+are unchanged. Three rejected dispatch/fusion experiments remain archived separately
+with all source and losses: validation/interpreter368-initial-trial,
+interpreter368-outlined-trial and interpreter368-isolated-trial. The current change
+operates inside application and removes those read hooks from dispatch.
 
 | Suite | GC gain vs367 | Arena gain vs367 | Guile advantage over GC | Guile advantage over arena |
 |---|---:|---:|---:|---:|
@@ -16,11 +29,18 @@ All eight 4-versus-400-call scaling groups pass with three repeats per count and
 | runtime | 1.045x | 1.054x | 7.560x | 7.746x |
 | all36 | 1.033x | 1.038x | 6.591x | 6.826x |
 
-Guile advantage is Vile time divided by Guile time: above one means Guile is faster. All 36 gives every workload equal weight. Guile still leads; the full 1.5x-faster goal is unmet and final 31-sample/full-objective verification remains outstanding. This report measures the interpreter; previous native-backend comparisons keep their own source snapshots.
+Guile advantage is Vile time divided by Guile time: above one means Guile is faster. All
+36 gives every workload equal weight. Guile still leads; This report measures the
+interpreter; previous native-backend comparisons keep their own source snapshots.
 
-Regressions over 5%: {'suite': 'runtime', 'name': 'callcc-escape-1k', 'mode': 'arena', 'elapsed_ratio': 1.054325384711057}. All losses remain in the tables and aggregates.
+Regressions over 5%: {'suite': 'runtime', 'name': 'callcc-escape-1k', 'mode': 'arena',
+'elapsed_ratio': 1.054325384711057}.
 
-The primary nine-sample arena continuation-escape row is 5.4% slower. A separate 31-retained-process follow-up with the same fixture, batch and five configurations measures an arena elapsed-time ratio of 1.036176 (3.6% slower) and GC ratio 0.999301 (essentially unchanged). The tradeoff remains reported alongside the full-suite gains; none of the primary rows or aggregates is replaced.
+The primary nine-sample arena continuation-escape row is 5.4% slower. A separate
+31-retained-process follow-up with the same fixture, batch and five configurations
+measures an arena elapsed-time ratio of 1.036176 (3.6% slower) and GC ratio 0.999301
+(essentially unchanged). The tradeoff remains reported alongside the full-suite gains;
+none of the primary rows or aggregates is replaced.
 
 ## wm
 
@@ -68,4 +88,5 @@ The primary nine-sample arena continuation-escape row is 5.4% slower. A separate
 | goops-dispatch-1k | 0.745576 | 0.751757 | 0.109125 | 0.992x | 1.006x |
 | goops-allocate-200 | 0.099980 | 0.100648 | 0.054750 | 0.993x | 0.993x |
 
-Build snapshot: vile-resume.z2e642t8. Verification: vile-resume.97utd7_s. Measurement: vile-resume.rcnvbdwk. Recovery: validation/interpreter368/.
+Build snapshot: vile-resume.z2e642t8. Verification: vile-resume.97utd7_s. Measurement:
+vile-resume.rcnvbdwk. Recovery: validation/interpreter368/.

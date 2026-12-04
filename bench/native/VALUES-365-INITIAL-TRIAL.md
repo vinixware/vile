@@ -1,14 +1,26 @@
 # Private multiple-value callbacks (365): initial trial
 
-Immediate private `call-with-values` producers and fixed-arity consumers can now lower to existing native locals and jumps. Zero through eight explicit values and ordinary scalar producers retain their original evaluation order. Producer exits supply consumer parameters directly, without allocating callback closures or multiple-value bundles on every iteration. Nested calls preserve pending operands and tail contexts; internal definitions reset on each activation.
+Rejected initial private `call-with-values` lowering. Private producers/consumers run as
+locals/jumps, but bytevector fill slows about 16% with both collectors, confirmed
+separately. Identical callback/journal/generated instructions at changed addresses do
+not establish the cause. See [the refined version](VALUES-365.md).
 
-The existing constructor CFG proof checks every use of the callbacks and control operators. It resolves actual global or hygienic bindings, recognizes the environment-free values procedure and complete internal call-with-values bridge, and leaves guard-only references in the private IR. Entry guards validate owner, protocol and bridge shape. Operator data uses, rest callbacks, escaping closures and continuations retain VM evaluation. Guard metadata stores no borrowed procedure environments or expected ephemeral bridge pointers. Original VM bytecode, native ABI, allocation policy and scalar/vector/byte transaction rollback remain unchanged.
+The existing constructor CFG proof checks every use of the callbacks and control
+operators.
 
-The corrected baseline regression proves retained364 cannot create an enabled native plan for the outer call-with-values function. Checking only one native hit was inadequate because the consumer could enter independently; that initial observation is retained in recovery records. All 147 native cases passed freshly under ASan/UBSan and Boehm, including 18 new multiple-value cases. CLI checks cover both syntaxes and arity errors; default-build budget verification also passed. Tests include nesting, helpers, repeated internal definitions, early reads, aliasing, rebinding, hygienic references, closure-provider refresh after GC, continuations and overflow rollback of all three effect kinds.
+All 1,800 comparison results passed on the same idle Intel i3 Mac mini: all 24 runtime
+and 12 mock-WM workloads, five configurations, ten fresh processes with nine retained
+samples. Configurations are retained364 and new365 with arena/Boehm, plus Guile 3.0.10
+with unchanged guild-O2 wrappers and default JIT. One locked serial job used
+hash-verified snapshots, separately from builds and tests. All 144 cold-cache
+observations are separate; all 1,440 native comparison processes compiled zero sources
+during warmup and measurement. All fixtures, oracles and losses remain included.
+First-call and whole-process times remain available alongside prepared medians.
 
-All 1,800 comparison results passed on the same idle Intel i3 Mac mini: all 24 runtime and 12 mock-WM workloads, five configurations, ten fresh processes with nine retained samples. Configurations are retained364 and new365 with arena/Boehm, plus Guile 3.0.10 with unchanged guild-O2 wrappers and default JIT. One locked serial job used hash-verified snapshots, separately from builds and tests. All 144 cold-cache observations are separate; all 1,440 native comparison processes compiled zero sources during warmup and measurement. All fixtures, oracles and losses remain included. First-call and whole-process times remain available alongside prepared medians.
-
-All 32 scaling groups passed 4 versus 400 calls with three repetitions per count, total-time ratios at least 20 and zero native compilations, including the values workload. Completed samples were journaled and resumed in the same snapshot and cache context.
+All 32 scaling groups passed 4 versus 400 calls with three repetitions per count,
+total-time ratios at least 20 and zero native compilations, including the values
+workload. Completed samples were journaled and resumed in the same snapshot and cache
+context.
 
 | Suite | GC gain vs364 | Arena gain vs364 | Guile/new GC | Guile/new arena |
 |---|---:|---:|---:|---:|---:|
@@ -16,9 +28,11 @@ All 32 scaling groups passed 4 versus 400 calls with three repetitions per count
 | numeric | 1.284× | 1.281× | 0.934× | 0.941× |
 | all36 | 1.180× | 1.177× | 0.725× | 0.716× |
 
-Guile/Vile ratios above one favor Vile. The all36 row gives every unchanged workload equal weight; both suite aggregates are also reported separately. The requested full 1.5× advantage remains unproven; the final 31-sample and full-objective gates are outstanding.
+Guile/Vile ratios above one favor Vile. The all36 row gives every unchanged workload
+equal weight; both suite aggregates are also reported separately.
 
-Regressions over 5% against364: numeric/bytevector-fill-4k (gc, 1.161× elapsed); numeric/bytevector-fill-4k (arena, 1.164× elapsed). All losses remain in the tables and aggregates.
+Regressions over 5% against364: numeric/bytevector-fill-4k (gc, 1.161× elapsed);
+numeric/bytevector-fill-4k (arena, 1.164× elapsed).
 
 ## wm
 
@@ -66,6 +80,5 @@ Regressions over 5% against364: numeric/bytevector-fill-4k (gc, 1.161× elapsed)
 | goops-dispatch-1k | 0.780577 | 0.779022 | 0.110375 | 1.002× | 1.007× |
 | goops-allocate-200 | 0.113552 | 0.113377 | 0.054500 | 1.002× | 0.996× |
 
-Build: `vile-resume.iqs40ygm`. Verification: `vile-resume._kdtttqe`. Measurement: `vile-resume.2ahvv_kf`. Recovery: `validation/values365-initial-trial/`.
-
-This candidate is not retained yet. A separate nine-sample 400-call bytevector diagnostic confirms the roughly 16% slowdown with both collectors. Three-second profiles and disassembly are archived separately from comparison timings. Both binaries execute identical instruction sequences in the bytevector callback (157 lines), journal helper (71 lines) and generated library (903 instructions), at changed host addresses. The cause remains uncertain. The next experiment will remove the extra binding field and try inlining the existing journal helper; no alignment padding or fixture changes are proposed.
+Build: `vile-resume.iqs40ygm`. Verification: `vile-resume._kdtttqe`. Measurement:
+`vile-resume.2ahvv_kf`. Recovery: `validation/values365-initial-trial/`.

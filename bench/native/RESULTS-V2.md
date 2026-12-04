@@ -1,23 +1,21 @@
 # Shared Vile/Guile component benchmarks
 
-Suite v2: 24 workloads and five configurations on the same idle Intel
-Mac mini (Intel(R) Core(TM) i3-8100B CPU @ 3.60GHz, 8 GiB), Guile 3.0.10 with
-`guild compile -O2` and default JIT settings. Vile uses `-prod`; native kernels
-use Clang `-O3`. All jobs ran serially under the shared validation lock from a
-hash-verified source snapshot. No local V builds or subagents were used.
+Suite v2: 24 workloads and five configurations on the same idle Intel Mac mini (Intel(R)
+Core(TM) i3-8100B CPU @ 3.60GHz, 8 GiB), Guile 3.0.10 with `guild compile -O2` and
+default JIT settings. Vile uses `-prod`; native kernels use Clang `-O3`. All jobs ran
+serially under the shared validation lock from a hash-verified source snapshot.
 
-All 120 case/configuration verification pairs passed. The measured run checked
-all 3,840 process results, using
-31 rotating measured samples per pair and one excluded process
-warmup: 3,720 measured rows and 120 excluded
-rows. Every original invocation checks an exact integer checksum. The original
-four source files and 100-call batches are unchanged. Other cases use the
-per-case counts in `cases.json`; every variant uses the same count for a case.
+All 120 case/configuration verification pairs passed. The measured run checked all 3,840
+process results, using 31 rotating measured samples per pair and one excluded process
+warmup: 3,720 measured rows and 120 excluded rows. Every original invocation checks an
+exact integer checksum. The original four source files and 100-call batches are
+unchanged. Other cases use the per-case counts in `cases.json`; every variant uses the
+same count for a case.
 
-Ratios are Guile/Vile: above 1 means Vile is faster; below 1 means Guile is
-faster. Geometric means weight all 24 cases equally. These are component
-microbenchmarks, not an application-wide performance prediction. The earlier
-four-kernel result is preserved in [LEGACY-4.md](LEGACY-4.md).
+Ratios are Guile/Vile: above 1 means Vile is faster; below 1 means Guile is faster.
+Geometric means weight all 24 cases equally. These are component microbenchmarks, not an
+application-wide performance prediction. The earlier four-kernel result is preserved in
+[LEGACY-4.md](LEGACY-4.md).
 
 | Configuration | Geometric mean Guile/Vile | Faster cases | Slower cases |
 |---|---:|---:|---:|
@@ -35,17 +33,16 @@ four-kernel result is preserved in [LEGACY-4.md](LEGACY-4.md).
 | procedures-control | 5 | 0.023x | 0.010x |
 | text-ports | 4 | 0.157x | 0.124x |
 
-Native execution had zero measured native entries in 17 of 24 native-GC
-workloads. 0 workloads recorded a native deoptimization during warmup or
-timing. All remain in the tables and summaries. Entry counts show activity,
-not the fraction of instructions compiled; mixed workloads can have many small
+Native execution had zero measured native entries in 17 of 24 native-GC workloads. 0
+workloads recorded a native deoptimization during warmup or timing. Entry counts show
+activity, not the fraction of instructions compiled; mixed workloads can have many small
 native calls while most work stays interpreted.
 
 Prepared times below exclude VM/source setup, compatibility imports, first-use
-compilation and five warmup invocations. Collector variants perform an explicit
-GC before timing; collections during the batch count. Arena memory is released
-at process exit, so this comparison does not establish equivalent memory use.
-IQR is the inclusive 25th–75th percentile of per-invocation times.
+compilation and five warmup invocations. Collector variants perform an explicit GC
+before timing; collections during the batch count. Arena memory is released at process
+exit, so this comparison does not establish equivalent memory use. IQR is the inclusive
+25th–75th percentile of per-invocation times.
 
 | Workload | Category | Guile us | Interpreter GC us | Native GC us [IQR] | Guile/native | Native entries/call |
 |---|---|---:|---:|---:|---:|---:|
@@ -101,9 +98,9 @@ IQR is the inclusive 25th–75th percentile of per-invocation times.
 | goops-dispatch-1k | 732.524 | 914.664 | 0.118x |
 | goops-allocate-200 | 116.798 | 151.911 | 0.363x |
 
-First-call and whole-process durations are separate. Whole-process time includes
-setup, warmup, the complete measured batch, compilation and cleanup; it is not
-a standalone startup measurement. These columns expose native compilation cost.
+First-call and whole-process durations are separate. Whole-process time includes setup,
+warmup, the complete measured batch, compilation and cleanup; it is not a standalone
+startup measurement. These columns expose native compilation cost.
 
 | Workload | Guile first call ms | Native GC first call ms | Guile process ms | Native GC process ms |
 |---|---:|---:|---:|---:|
@@ -132,12 +129,12 @@ a standalone startup measurement. These columns expose native compilation cost.
 | goops-dispatch-1k | 0.194 | 1.556 | 56.072 | 22.903 |
 | goops-allocate-200 | 0.111 | 0.248 | 55.481 | 14.921 |
 
-The shared timed definitions include flonums, exact bignums/rationals, integer
-division, list operations, vectors/bytevectors/hashtables, strings/Unicode,
-datum ports, mutable closures, higher-order calls, continuations, multiple
-values, dynamic-wind and GOOPS dispatch/allocation. Per-engine imports supply
-matching APIs before timing; workload bodies and the checked batch loop are
-identical. Fresh mutable state is created inside each benchmark invocation.
+The shared timed definitions include flonums, exact bignums/rationals, integer division,
+list operations, vectors/bytevectors/hashtables, strings/Unicode, datum ports, mutable
+closures, higher-order calls, continuations, multiple values, dynamic-wind and GOOPS
+dispatch/allocation. Per-engine imports supply matching APIs before timing; workload
+bodies and the checked batch loop are identical. Fresh mutable state is created inside
+each benchmark invocation.
 
 Reproduce from a hash-verified Mac snapshot under the shared lock:
 
@@ -148,8 +145,8 @@ python3 bench/native/compare.py verify
 python3 bench/native/compare.py measure
 ```
 
-Use VEXE/GUILE/GUILD when tools are outside PATH. Output in native-results-v2/
-contains raw samples, verification results, source/tool/binary hashes, exact
-flags, compatibility imports, native counters, first-call/process durations,
-medians, IQR/ranges and category summaries. Completed groups resume without
-restarting the whole suite. No workloads were removed or selected by speed.
+Use VEXE/GUILE/GUILD when tools are outside PATH. Output in native-results-v2/ contains
+raw samples, verification results, source/tool/binary hashes, exact flags, compatibility
+imports, native counters, first-call/process durations, medians, IQR/ranges and category
+summaries. Completed groups resume without restarting the whole suite. No workloads were
+removed or selected by speed.

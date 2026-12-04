@@ -1,14 +1,28 @@
 # Direct native value conversions (374)
 
-The native bridge converts supported scalar and sequence handles directly, using a reserved unsupported marker inside each private host helper. Removing optional payload wrappers lets the two-word results use the ordinary return registers. Callers reject unsupported handles before mutation, publication or transaction commit.
+Native conversions return supported scalar/sequence handles directly, replacing optional
+wrappers. Unsupported markers are rejected before publication/commit. Accepted kinds,
+ABI, guards, and journals are unchanged; ordinary interpretation remains at 370. The
+record establishes 151 native/fallback cases per mode; CLI/default-build checks remain
+required for retention.
 
-The generated-code ABI, accepted value kinds, owner/lifetime policy and native cache protocol are unchanged. The existing callbacks, capture guards and vector/byte journals still own validation, commit and rollback. This changes only conditional native files; the ordinary interpreter keeps retained370.
+All 151 native/fallback cases pass under ASan/UBSan and Boehm.
 
-All 151 native/fallback cases pass under ASan/UBSan and Boehm. The new integration regression verifies false, nil and unspecified as successful results, exact integer limits, signed-zero and NaN bits, readonly vector/bytevector handles and 26 native hits without deoptimization. Existing tests cover opaque values, invalid indexes, private pairs, overflow rollback, capture aliasing, arena ownership and collection of overwritten payloads. A test-only scalar readonly assertion also failed the unchanged baseline; the corrected test checks readonly on vector/bytevector handles while retaining all scalar kind/bit checks. The original failures and baseline probe remain preserved. Passing sanitizer groups were reused only after exact production/test-source hash checks, with provenance saved.
+For a retained candidate, CLI checks for both syntaxes and default-build budget
+verification must also pass. All 1800 comparison results use the same idle Intel Mac
+mini, all 24 runtime and 12 mock-WM workloads, two unchanged baseline-native373
+(retained370 source) collectors, two candidate374 collectors, and Guile 3.0.10 with
+unchanged guild-O2 wrappers/default JIT. Ten fresh processes per configuration/workload
+give nine retained samples. The four-input oracles, fixtures, batch sizes and five
+warmup calls are unchanged. Prepared medians exclude initial setup/first use; repeated
+loading and macro work inside workloads remain counted. Raw first-call and whole-process
+observations remain available.
 
-For a retained candidate, CLI checks for both syntaxes and default-build budget verification must also pass. All 1800 comparison results use the same idle Intel Mac mini, all 24 runtime and 12 mock-WM workloads, two unchanged baseline-native373 (retained370 source) collectors, two candidate374 collectors, and Guile 3.0.10 with unchanged guild-O2 wrappers/default JIT. Ten fresh processes per configuration/workload give nine retained samples. The four-input oracles, fixtures, batch sizes and five warmup calls are unchanged. Prepared medians exclude initial setup/first use; repeated loading and macro work inside workloads remain counted. Raw first-call and whole-process observations remain available.
-
-Builds and correctness checks ran separately. A separate cache-population job produced all 144 cold observations; the measurement job reused the same immutable snapshot and cache context. All 1440 native comparison processes compiled zero sources during warmup and measurement. All 32 scaling groups passed 4 versus 400 calls with three repeats per count, total-time ratios at least 20 and no native compilation. All workloads and losses remain included.
+Builds and correctness checks ran separately. A separate cache-population job produced
+all 144 cold observations; the measurement job reused the same immutable snapshot and
+cache context. All 1440 native comparison processes compiled zero sources during warmup
+and measurement. All 32 scaling groups passed 4 versus 400 calls with three repeats per
+count, total-time ratios at least 20 and no native compilation.
 
 | Suite | GC gain vs373 | Arena gain vs373 | Guile/new GC | Guile/new arena |
 |---|---:|---:|---:|---:|
@@ -16,9 +30,10 @@ Builds and correctness checks ran separately. A separate cache-population job pr
 | numeric | 1.016× | 1.014× | 1.000× | 1.029× |
 | all36 | 1.036× | 1.035× | 0.792× | 0.798× |
 
-Guile/Vile ratios above one favor Vile. The all36 row gives every unchanged workload equal weight; both suite aggregates are also reported separately. The requested full 1.5× advantage remains unproven; the final 31-sample and full-objective gates are outstanding.
+Guile/Vile ratios above one favor Vile. The all36 row gives every unchanged workload
+equal weight; both suite aggregates are also reported separately.
 
-Regressions over 5% against373: none. All losses remain in the tables and aggregates.
+Regressions over 5% against373: none.
 
 ## wm
 
@@ -66,4 +81,5 @@ Regressions over 5% against373: none. All losses remain in the tables and aggreg
 | goops-dispatch-1k | 0.786745 | 0.790537 | 0.110375 | 0.995× | 0.999× |
 | goops-allocate-200 | 0.085599 | 0.085335 | 0.054750 | 1.003× | 0.992× |
 
-Build: `vile-resume.vw0ekm2s`. Verification: `vile-resume.vw0ekm2s`. Measurement: `vile-resume.u268ua45`. Recovery: `validation/marshalling374/`.
+Build: `vile-resume.vw0ekm2s`. Verification: `vile-resume.vw0ekm2s`. Measurement:
+`vile-resume.u268ua45`. Recovery: `validation/marshalling374/`.

@@ -1,16 +1,21 @@
 # Typed integer recurrence kernels (394)
 
-Two arithmetic operations are selected once at the existing guarded closure-entry transition. Nine typed kernels reuse checked addition, subtraction and multiplication without a shared operation switch inside each recurrence iteration. Both updates read the old parameters; only complete iterations commit, preserving all 19 virtual instruction charges and the original overflow/budget fallback. Compilation metadata, Function layout, live binding/ownership/control guards, the common interpreter dispatcher and native admission are unchanged from retained 391.
+Nine typed recurrence kernels select two arithmetic operations once at guarded closure
+entry. Complete iterations retain 19 virtual charges; unsupported/overflow/budget paths
+fall back. The combined change also uses checked `math.bits.mul_64`. Interpreted
+aggregate gains are 4.0% GC and 3.3% arena; native GC closure calls regress 8.2%.
 
-Checked multiplication also uses V’s existing math.bits.mul_64 API (measured separately as 393). It preserves the full signed range and promotes on overflow. The standalone 393 trial was flat for interpreted GC overall and is not retained alone; this combined refinement improves the primary interpreted comparison. No compiler or standard-library source changed.
+All 63 focused cases pass in ordinary/native builds under ASan/UBSan and Boehm.
 
-Actual production C for both engines and collectors contains stack scalar state and borrowed fixed-six operands. The two fixed-array initialization statements at entry exactly match393. All nine recurrence kernels allocate and copy nothing, use no generic array get/set, and make no VM application/activation/dispatch calls. All nine noinline kernels are emitted in each binary. nm-bounded LLVM assembly and CFG evidence is archived. Unresolved switch CFGs carry no exact executable totals; favorable code generation alone is not treated as a speed result.
-
-All 63 focused cases pass in ordinary/native builds under ASan/UBSan and Boehm. New coverage checks all nine operation pairs, both branch polarities, simultaneous results, first-parameter product overflow and selected instruction budgets against single-step observations. That new semantic test also passes on unchanged 393 in all four configurations; no failing functional baseline is claimed. The independent6,869 Python-product fixtures and existing numeric/entry/admission tests remain included. Final qualification passes 413 ordinary and 342 native cases per mode, plus two CLI cases and the default-build budget check.
-
-Both complete comparisons use the same idle Intel Mac mini, Guile 3.0.10 with guild -O2/default JIT, all 24 runtime and 12 mock-WM workloads, both collectors, frozen four-input oracles, original batches and five warmups. Both engine baselines are retained 391. Each engine records 5,760 observations: 31 retained rounds plus uniformly excluded round 0. Separate preparation records 144 runs per engine. All 92 scaling groups pass 4 versus 400 calls with at least 20x elapsed growth. All 4,608 paired native hit/deopt observations match. Interpreted native/JIT counters are zero; no warmup or measured process compiles native code. Builds, tests, preparation, timing and analysis run separately and serially under the shared Mac lock from hash-verified snapshots.
-
-This revision is retained for the interpreted gain, including every native loss below. Aggregates are equally weighted geometric means over every workload. Ratios above one favor candidate or Vile. Guile remains about 5x faster than interpreted Vile overall; the full 1.5x goal remains unmet. R7RS compatibility/first-use results remain separate, with no full R7RS timing aggregate claimed.
+Both complete comparisons use the same idle Intel Mac mini, Guile 3.0.10 with guild
+-O2/default JIT, all 24 runtime and 12 mock-WM workloads, both collectors, frozen
+four-input oracles, original batches and five warmups. Both engine baselines are
+retained 391. Each engine records 5,760 observations: 31 retained rounds plus uniformly
+excluded round 0. Separate preparation records 144 runs per engine. All 92 scaling
+groups pass 4 versus 400 calls with at least 20x elapsed growth. All 4,608 paired native
+hit/deopt observations match. Interpreted native/JIT counters are zero; no warmup or
+measured process compiles native code. Builds, tests, preparation, timing and analysis
+run separately and serially under the shared Mac lock from hash-verified snapshots.
 
 | Engine | Suite | GC gain vs391 | Arena gain vs391 | Guile/Vile GC | Guile/Vile arena |
 |---|---|---:|---:|---:|---:|
@@ -21,9 +26,16 @@ This revision is retained for the interpreted gain, including every native loss 
 | native | runtime | 1.0041x | 1.0024x | 1.5208x | 1.5751x |
 | native | all36 | 1.0044x | 1.0036x | 1.1429x | 1.1691x |
 
-Interpreted GC improves 4.0% overall; arenas improve 3.3%. Tail summation improves 1.884x with GC and 1.346x with arenas; the numeric loop inside call/cc escape improves 1.667x and 1.370x. No interpreted workload/collector loses more than 5%. Native GC/arena estimates improve 0.44%/0.36%; the native GC confidence interval includes parity. Native closure-5k with GC takes 8.2% longer. That regression remains included in every aggregate; unchanged native decisions and counters do not establish its cause.
+Interpreted GC improves 4.0% overall; arenas improve 3.3%. Tail summation improves
+1.884x with GC and 1.346x with arenas; the numeric loop inside call/cc escape improves
+1.667x and 1.370x. No interpreted workload/collector loses more than 5%. Native GC/arena
+estimates improve 0.44%/0.36%; the native GC confidence interval includes parity. Native
+closure-5k with GC takes 8.2% longer. That regression remains included in every
+aggregate; unchanged native decisions and counters do not establish its cause.
 
-95% paired-round percentile bootstrap intervals use 2,000 deterministic resamples within each fixed workload, seed 393031. They describe observed process variation, not unseen-program performance.
+95% paired-round percentile bootstrap intervals use 2,000 deterministic resamples within
+each fixed workload, seed 393031. They describe observed process variation, not
+unseen-program performance.
 
 | Engine | GC gain interval | Arena gain interval | Guile/Vile GC interval | Guile/Vile arena interval |
 |---|---:|---:|---:|---:|
@@ -122,4 +134,8 @@ Interpreted GC improves 4.0% overall; arenas improve 3.3%. Tail summation improv
 | values-consumer-1k | 0.001558 | 0.001556 | 0.004417 | 1.001x | 0.999x |
 | vector-update-2k | 0.061911 | 0.060892 | 0.016250 | 1.017x | 0.988x |
 
-Build: `vile-resume.ugne7wma`. Final gate: `vile-resume.7l5uqt02`. Preparation/measurement: `vile-resume.01jgex35`. Recovery: `validation/integer-kernel394/`. Raw samples, scaling, first-call/process observations, caches, frozen inputs, source/compiler/binary hashes, generated C/ASM/CFGs and successful/failed helper job records are preserved.
+Build: `vile-resume.ugne7wma`. Final gate: `vile-resume.7l5uqt02`.
+Preparation/measurement: `vile-resume.01jgex35`. Recovery:
+`validation/integer-kernel394/`. Raw samples, scaling, first-call/process observations,
+caches, frozen inputs, source/compiler/binary hashes, generated C/ASM/CFGs and
+successful/failed helper job records are preserved.

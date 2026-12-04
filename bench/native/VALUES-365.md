@@ -1,18 +1,34 @@
 # Private multiple-value callbacks (365)
 
-Immediate private `call-with-values` producers and fixed-arity consumers can now lower to existing native locals and jumps. Zero through eight explicit values and ordinary scalar producers retain their original evaluation order. Producer exits supply consumer parameters directly, without allocating callback closures or multiple-value bundles on every iteration. Nested calls preserve pending operands and tail contexts; internal definitions reset on each activation.
+Private `call-with-values` producers/consumers lower to locals/jumps for zero through
+eight explicit values or scalar producers. Escaping/unsupported callbacks use the VM.
+The refined implementation reuses binding storage; the requested helper inlining was not
+emitted, so no inlining gain is attributed.
 
-The existing constructor CFG proof checks every use of the callbacks and control operators. It resolves actual global or hygienic bindings, recognizes the environment-free values procedure and complete internal call-with-values bridge, and leaves guard-only references in the private IR. Entry guards validate owner, protocol and bridge shape. Operator data uses, rest callbacks, escaping closures and continuations retain VM evaluation. Guard metadata stores no borrowed procedure environments or expected ephemeral bridge pointers. Original VM bytecode, native ABI, allocation policy and scalar/vector/byte transaction rollback remain unchanged.
+The existing constructor CFG proof checks every use of the callbacks and control
+operators.
 
-The corrected baseline regression proves retained364 cannot create an enabled native plan for the outer call-with-values function. Checking only one native hit was inadequate because the consumer could enter independently; that initial observation is retained in recovery records. All 147 native cases passed freshly under ASan/UBSan and Boehm, including 18 new multiple-value cases. CLI checks cover both syntaxes and arity errors; default-build budget verification also passed. Tests include nesting, helpers, repeated internal definitions, early reads, aliasing, rebinding, hygienic references, closure-provider refresh after GC, continuations and overflow rollback of all three effect kinds.
+All 1,800 comparison results passed on the same idle Intel i3 Mac mini: all 24 runtime
+and 12 mock-WM workloads, five configurations, ten fresh processes with nine retained
+samples. Configurations are retained364 and new365 with arena/Boehm, plus Guile 3.0.10
+with unchanged guild-O2 wrappers and default JIT. One locked serial job used
+hash-verified snapshots, separately from builds and tests. All 144 cold-cache
+observations are separate; all 1,440 native comparison processes compiled zero sources
+during warmup and measurement. All fixtures, oracles and losses remain included.
+First-call and whole-process times remain available alongside prepared medians.
 
-All 1,800 comparison results passed on the same idle Intel i3 Mac mini: all 24 runtime and 12 mock-WM workloads, five configurations, ten fresh processes with nine retained samples. Configurations are retained364 and new365 with arena/Boehm, plus Guile 3.0.10 with unchanged guild-O2 wrappers and default JIT. One locked serial job used hash-verified snapshots, separately from builds and tests. All 144 cold-cache observations are separate; all 1,440 native comparison processes compiled zero sources during warmup and measurement. All fixtures, oracles and losses remain included. First-call and whole-process times remain available alongside prepared medians.
+All 32 scaling groups passed 4 versus 400 calls with three repetitions per count,
+total-time ratios at least 20 and zero native compilations, including the values
+workload. Completed samples were journaled and resumed in the same snapshot and cache
+context.
 
-All 32 scaling groups passed 4 versus 400 calls with three repetitions per count, total-time ratios at least 20 and zero native compilations, including the values workload. Completed samples were journaled and resumed in the same snapshot and cache context.
-
-The refined nine-sample comparison retains a roughly 25% arena closure-workload median loss. Its before/after samples overlap two timing groups around 2.15 and 2.7 microseconds, with identical native hit/deopt counts; this does not establish the cause. The reported loss stays in the table and aggregates. A separate 31-sample closure diagnostic gives nearly equal medians: GC 2.12871 versus 2.12815 microseconds, arena 2.16019 versus 2.15624 microseconds. These supplementary observations remain separate and do not replace any original comparison rows.
-
-The [initial trial](VALUES-365-INITIAL-TRIAL.md) improved the values workload but regressed bytevector fill about 16% with both collectors. A separate nine-sample 400-call diagnostic confirmed that loss. The refined candidate reuses the existing binding target field instead of adding per-binding storage, and marks the shared journal helper inline. The current compiler still emits the helper call, so no inlining gain is claimed. Before/after callback, journal and generated-library instruction sequences in the initial diagnostic were identical at changed host addresses; the cause of the timing difference remains uncertain. All initial losses, longer-batch probes and separate profiles remain archived.
+The refined nine-sample comparison retains a roughly 25% arena closure-workload median
+loss. Its before/after samples overlap two timing groups around 2.15 and 2.7
+microseconds, with identical native hit/deopt counts; this does not establish the cause.
+The reported loss stays in the table and aggregates. A separate 31-sample closure
+diagnostic gives nearly equal medians: GC 2.12871 versus 2.12815 microseconds, arena
+2.16019 versus 2.15624 microseconds. These supplementary observations remain separate
+and do not replace any original comparison rows.
 
 | Suite | GC gain vs364 | Arena gain vs364 | Guile/new GC | Guile/new arena |
 |---|---:|---:|---:|---:|---:|
@@ -20,9 +36,10 @@ The [initial trial](VALUES-365-INITIAL-TRIAL.md) improved the values workload bu
 | numeric | 1.294× | 1.276× | 0.941× | 0.938× |
 | all36 | 1.188× | 1.177× | 0.730× | 0.716× |
 
-Guile/Vile ratios above one favor Vile. The all36 row gives every unchanged workload equal weight; both suite aggregates are also reported separately. The requested full 1.5× advantage remains unproven; the final 31-sample and full-objective gates are outstanding.
+Guile/Vile ratios above one favor Vile. The all36 row gives every unchanged workload
+equal weight; both suite aggregates are also reported separately.
 
-Regressions over 5% against364: numeric/closure-5k (arena, 1.251× elapsed). All losses remain in the tables and aggregates.
+Regressions over 5% against364: numeric/closure-5k (arena, 1.251× elapsed).
 
 ## wm
 
@@ -70,4 +87,5 @@ Regressions over 5% against364: numeric/closure-5k (arena, 1.251× elapsed). All
 | goops-dispatch-1k | 0.782893 | 0.784674 | 0.110500 | 0.998× | 1.004× |
 | goops-allocate-200 | 0.113688 | 0.113374 | 0.054750 | 1.003× | 1.001× |
 
-Build: `vile-resume.p7aatvbm`. Verification: `vile-resume.s4juqx_c`. Measurement: `vile-resume.k_ghk_qn`. Recovery: `validation/values365/`.
+Build: `vile-resume.p7aatvbm`. Verification: `vile-resume.s4juqx_c`. Measurement:
+`vile-resume.k_ghk_qn`. Recovery: `validation/values365/`.

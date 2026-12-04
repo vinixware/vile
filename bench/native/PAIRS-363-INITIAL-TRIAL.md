@@ -1,17 +1,25 @@
 # Borrowed integer-list inputs: initial trial (363)
 
-Not retained. The implementation is being refined to share the private C pair declaration between the importer and generated code, rather than maintaining a separate V layout. The original generated-code pair representation remains 16 bytes.
+Rejected initial borrowed-list trial. Its separate V pair layout is replaced in the
+[final version](PAIRS-363.md) by the C declaration shared with generated code. Only 13
+focused sanitizer cases qualified this trial; the full 114-case/CLI/default gate was not
+completed.
 
-All 13 focused cases passed under ASan/UBSan; both production builds and the original baseline failure are verified. This trial has not passed the full 114-case sanitizer/Boehm gate or renewed CLI/default checks.
+All 13 focused cases passed under ASan/UBSan; both production builds and the original
+baseline failure are verified.
 
-All 1,800 comparison results, 144 separate cold observations and 28 scaling groups passed on the same idle Mac. Nine retained fresh process samples plus one excluded observation cover all 24 runtime and 12 WM workloads, both collectors, retained362 and this candidate, and Guile 3.0.10. All native comparison and scaling processes compiled zero sources. First-call and whole-process observations remain in the raw data.
+All 1,800 comparison results, 144 separate cold observations and 28 scaling groups
+passed on the same idle Mac. Nine retained fresh process samples plus one excluded
+observation cover all 24 runtime and 12 WM workloads, both collectors, retained362 and
+this candidate, and Guile 3.0.10. All native comparison and scaling processes compiled
+zero sources. First-call and whole-process observations remain in the raw data.
 
 | Suite | GC gain vs362 | Arena gain vs362 | Guile/new GC | Guile/new arena |
 |---|---:|---:|---:|---:|
 | wm | 0.995× | 0.994× | 0.439× | 0.418× |
 | numeric | 1.098× | 1.107× | 0.652× | 0.656× |
 
-Regressions over 5%: values-consumer-1k (gc, 1.055× elapsed). All losses remain included.
+Regressions over 5%: values-consumer-1k (gc, 1.055× elapsed).
 
 ## wm
 
@@ -59,6 +67,5 @@ Regressions over 5%: values-consumer-1k (gc, 1.055× elapsed). All losses remain
 | goops-dispatch-1k | 0.782957 | 0.785133 | 0.109125 | 0.997× | 0.995× |
 | goops-allocate-200 | 0.115546 | 0.113772 | 0.054875 | 1.016× | 0.995× |
 
-Build: `vile-resume.h6mckxhc`. Measurement: `vile-resume.r5xvc7pj`. Recovery: `validation/pairs363-initial-trial/`.
-
-The requested full 1.5× advantage remains unmet.
+Build: `vile-resume.h6mckxhc`. Measurement: `vile-resume.r5xvc7pj`. Recovery:
+`validation/pairs363-initial-trial/`.

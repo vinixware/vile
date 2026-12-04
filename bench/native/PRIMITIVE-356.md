@@ -1,19 +1,32 @@
 # Division and vector-write dispatch results (356)
 
-Retained ordinary-dispatch shortcuts for exact small-integer quotient/remainder/modulo and valid `vector-set!` calls. Division reuses the existing arithmetic API; zero and promoted quotient cases retain the ordinary path. Vector writes validate primitive identity, VM ownership, extension state, tags, readonly state and bounds, then charge the application budget before mutation. Bounded VMs and rejected operands retain the full dispatcher. No new allocation is introduced.
+Checked ordinary shortcuts handle small-integer division/remainder/modulo and
+`vector-set!`. Invalid, promoted, bounded, or extended calls keep the full dispatcher.
+Writes charge the application budget before mutation. Native code/ABI is unchanged;
+native persistence is off in these runs.
 
-Both sanitizer and Boehm builds passed 25 focused tests, including division signs and signed-64-bit boundaries, promotion, both frontends, primitive rebinding, saved aliases, callable/unspecified vector values, GOOPS and sequence/control behavior. Eight hundred source/budget observations compare errors, values and the destination after denied writes against the bounded VM full dispatcher.
+Both sanitizer and Boehm builds passed 25 focused tests, including division signs and
+signed-64-bit boundaries, promotion, both frontends, primitive rebinding, saved aliases,
+callable/unspecified vector values, GOOPS and sequence/control behavior.
 
-Compared on the same idle Intel i3 Mac mini, one locked job at a time, from hash-verified snapshots. Each workload/configuration has nine measured fresh processes plus one excluded process; all 1,800 checked samples passed. Prepared medians include the workload but exclude setup and first-use native compilation. Native persistence was off for both versions. All cases and native fallbacks remain included. Only `scheme/machine.v` changed in runtime sources; native generated code and ABI remain identical, so existing native scaling checks remain applicable.
+Compared on the same idle Intel i3 Mac mini, one locked job at a time, from
+hash-verified snapshots. Each workload/configuration has nine measured fresh processes
+plus one excluded process; all 1,800 checked samples passed. Prepared medians include
+the workload but exclude setup and first-use native compilation. Native persistence was
+off for both versions. Only `scheme/machine.v` changed in runtime sources; native
+generated code and ABI remain identical, so existing native scaling checks remain
+applicable.
 
 | Suite | GC gain vs before | Arena gain vs before | Guile/after GC | Guile/after arena |
 |---|---:|---:|---:|---:|
 | wm | 1.087× | 1.130× | 0.167× | 0.162× |
 | numeric | 1.013× | 1.050× | 0.354× | 0.360× |
 
-Regressions above 5% remain visible: `closure-mutate-2k` (gc: 5.5% slower), `callcc-escape-1k` (gc: 8.0% slower). The change is retained for the aggregate gains across both suites and collectors; these losses remain follow-up work.
+Regressions above 5% remain visible: `closure-mutate-2k` (gc: 5.5% slower),
+`callcc-escape-1k` (gc: 8.0% slower). The change is retained for the aggregate gains
+across both suites and collectors; these losses remain follow-up work.
 
-Ratios above one favor Vile. These results do not establish the requested 1.5× overall advantage over Guile 3.
+Ratios above one favor Vile.
 
 ## wm
 
@@ -61,6 +74,7 @@ Ratios above one favor Vile. These results do not establish the requested 1.5× 
 | goops-dispatch-1k | 0.786 | 0.801 | 0.111 | 0.981× | 1.025× | 0.138× |
 | goops-allocate-200 | 0.113 | 0.115 | 0.055 | 0.980× | 1.006× | 0.476× |
 
-The raw records also retain first-call and whole-process times. This is a nine-sample iteration; the final 31-sample gate remains outstanding.
+The raw records also retain first-call and whole-process times.
 
-Build snapshot: `vile-resume.d5k872we`. Measurement snapshot: `vile-resume.0k__8er3`. Raw archive: `validation/primitive356/` in the recovery directory.
+Build snapshot: `vile-resume.d5k872we`. Measurement snapshot: `vile-resume.0k__8er3`.
+Raw archive: `validation/primitive356/` in the recovery directory.

@@ -1,8 +1,14 @@
 # R7RS compatibility check
 
-Pinned upstream revision: `85f6acdc4cc4e2b857f307ba56bd0ba931dcccd1`. All 56 imported workloads were attempted on each of interpreted Vile with GC, native Vile with GC, and Guile 3.0.10. Guile compiled all 56 sources; both Vile drivers built successfully.
+Pinned upstream revision: `85f6acdc4cc4e2b857f307ba56bd0ba931dcccd1`. All 56 imported
+workloads were attempted on each of interpreted Vile with GC, native Vile with GC, and
+Guile 3.0.10. Guile compiled all 56 sources; both Vile drivers built successfully.
 
-This is an execution/oracle check, not a speed comparison. Only the repetition count was changed to one; original problem sizes, fixtures and expected results remain intact. Each process had a 30-second wall limit and a 1024 MiB sampled process-tree RSS limit. A timeout or memory limit is not an incorrect-result finding. Completed observations and failures are preserved.
+This is an execution/oracle check, not a speed comparison. Only the repetition count was
+changed to one; original problem sizes, fixtures and expected results remain intact.
+Each process had a 30-second wall limit and a 1024 MiB sampled process-tree RSS limit. A
+timeout or memory limit is not an incorrect-result finding. Completed observations and
+failures are preserved.
 
 | Engine | Passed | Time limit | Memory limit | Other failures |
 |---|---:|---:|---:|---:|
@@ -69,12 +75,16 @@ This is an execution/oracle check, not a speed comparison. Only the repetition c
 | triangl | passed | passed | passed |
 | wc | passed | passed | passed |
 
-`read0` is the unfinished reader test that upstream omits from its usual benchmark list. It remains included here.
+`read0` is the unfinished reader test that upstream omits from its usual benchmark list.
+It remains included here.
 
 - interpreter-gc: `with-exception-handler` is unbound; exception recovery required by this test is unavailable.
 - native-gc: `with-exception-handler` is unbound; exception recovery required by this test is unavailable.
 - guile-3: the upstream result predicate failed; raw logs retain the individual reader discrepancies.
 
-Upstream predicates have varying strength; passing means those checks and the bridge checks passed, not independent formal validation.
+Upstream predicates have varying strength; passing means those checks and the bridge
+checks passed, not independent formal validation.
 
-Source snapshot: `vile-resume.tgb0ub3m`. Raw logs and records: `vile-resume.tgb0ub3m/r7rs-results-v1`. These observations are separate from the frozen 36-workload prepared comparison.
+Source snapshot: `vile-resume.tgb0ub3m`. Raw logs and records:
+`vile-resume.tgb0ub3m/r7rs-results-v1`. These observations are separate from the frozen
+36-workload prepared comparison.

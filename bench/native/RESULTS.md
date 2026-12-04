@@ -1,51 +1,35 @@
-# Shared Vile/Guile benchmarks — suite v3 baseline
+# Suite v3 baseline
 
-The latest comparison for both engines is [BUDGET-401.md](../runtime/BUDGET-401.md):
-all 36 workloads, both collectors and 31 retained rounds versus 400. Their
-unlimited-step aggregate is essentially unchanged: interpreted GC is 0.1% slower
-and arenas 0.1% faster. Native estimates are within 0.1% of 400, with intervals
-including parity. No individual case exceeds 5% elapsed regression in this pass;
-every measured loss remains included.
+Historical baseline for the [runtime harness](README.md). Later results are recorded in
+numbered notes, including [401](../runtime/BUDGET-401.md).
 
-A separate comparison of the original values workload with the default
-one-million-step budget improves by 1.396x with GC and 1.250x with arenas.
-Private forwarding now works when at least two instruction charges remain;
-near-limit boundaries retain the packet path. This single-case result is kept
-outside the 36-workload aggregate.
+Nine measured process samples per workload/configuration, plus one excluded warm
+process. All 24 workloads and five configurations are included.
 
-Guile still leads interpreted Vile by about 5x overall. Native Vile leads Guile
-by 1.155x with GC and 1.173x with arenas. The full 1.5x goal remains unmet.
-Previous comparison: [VALUES-400.md](../runtime/VALUES-400.md), including its known
-continuation/loop and native regressions. R7RS compatibility and smoke timings
-remain separate; no full R7RS performance aggregate is claimed.
+In the historical baseline below, Guile is **4.57× faster** than native GC Vile by the
+equally weighted all-case geometric mean. Native GC Vile wins 6/24 cases; 16/24 have
+zero measured native entries.
 
-The requested earlier single interpreted pass remains in
-[INTERPRETED-365.md](../runtime/INTERPRETED-365.md).
-The tables below preserve the earlier five-configuration baseline.
+The same idle Intel Mac mini, Guile 3.0.10 (`guild -O2`, default JIT), verified V
+provider, `-prod` Vile and Clang `-O3` native libraries were used. Jobs ran serially
+from hash-verified snapshots under the Mac validation lock with VJOBS=1,
+VFLAGS=-no-parallel and MAKEFLAGS=-j1. Builds, correctness verification, scaling and
+timing were separate phases.
 
-Latest retained string cursor update: [CURSOR-353.md](CURSOR-353.md).
+Each case cycles four inputs that change work size or data range. Independent
+integer/Python Fraction oracles check every input; successful batches return a fixed
+marker. All 120 verification pairs passed. All 1,200 measured/excluded process results
+passed their oracle checks (1,080 measured rows). Ten scaling groups compared 4 and 400
+calls with three repeats each: 100× more calls took 82.3–100.1× more time. The
+fixed-input Fibonacci hoisting artifact is absent.
 
-Earlier integer/floating-point comparison: [NUMERIC-352.md](NUMERIC-352.md).
+The idle check stopped measurement before workload 19 at 88.24% idle. The first 18
+completed groups were preserved, and the final six resumed after the gate passed. No
+rows were duplicated or discarded.
 
-Retained interpreter dispatch updates: [DISPATCH-355.md](DISPATCH-355.md) and
-[PRIMITIVE-356.md](PRIMITIVE-356.md).
-
-Latest code-cache update: [CACHE-349.md](CACHE-349.md), including first-call and whole-process results.
-
-Latest native arithmetic update: [NATIVE-348.md](NATIVE-348.md). The tables below
-retain the preceding five-configuration baseline.
-
-Nine measured process samples per workload/configuration, plus one excluded warm process. All 24 workloads and five configurations are included. This is a baseline for further optimization, not goal completion.
-
-In the historical baseline below, Guile is **4.57× faster** than native GC Vile by the equally weighted all-case geometric mean. Native GC Vile wins 6/24 cases; 16/24 have zero measured native entries. The 1.5× overall goal remains unmet.
-
-The same idle Intel Mac mini, Guile 3.0.10 (`guild -O2`, default JIT), verified V provider, `-prod` Vile and Clang `-O3` native libraries were used. Jobs ran serially from hash-verified snapshots under the Mac validation lock with VJOBS=1, VFLAGS=-no-parallel and MAKEFLAGS=-j1. Builds, correctness verification, scaling and timing were separate phases. No subagents were used.
-
-Each case cycles four inputs that change work size or data range. Independent integer/Python Fraction oracles check every input; successful batches return a fixed marker. All 120 verification pairs passed. All 1,200 measured/excluded process results passed their oracle checks (1,080 measured rows). Ten scaling groups compared 4 and 400 calls with three repeats each: 100× more calls took 82.3–100.1× more time. The fixed-input Fibonacci hoisting artifact is absent.
-
-The idle check stopped measurement before workload 19 at 88.24% idle. The first 18 completed groups were preserved, and the final six resumed after the gate passed. No rows were duplicated or discarded.
-
-Ratios are Guile/Vile: above 1 favors Vile. Inputs differ from suite v2; its historical data is in [RESULTS-V2.md](RESULTS-V2.md). These component microbenchmarks do not predict arbitrary applications.
+Ratios are Guile/Vile: above 1 favors Vile. Inputs differ from suite v2; its historical
+data is in [RESULTS-V2.md](RESULTS-V2.md). These component microbenchmarks do not
+predict arbitrary applications.
 
 | Configuration | Geomean Guile/Vile | Wins / 24 |
 |---|---:|---:|
@@ -63,7 +47,10 @@ Ratios are Guile/Vile: above 1 favors Vile. Inputs differ from suite v2; its his
 | procedures-control | 5 | 0.039× |
 | text-ports | 4 | 0.127× |
 
-Prepared microseconds per checked invocation; native GC IQR is inclusive 25th–75th percentile. Setup, first-use compilation and five warmup calls are excluded. Collector variants explicitly collect before timing; collections during the batch count. Arena memory is released at process exit, so equivalent memory use is not established.
+Prepared microseconds per checked invocation; native GC IQR is inclusive 25th–75th
+percentile. Setup, first-use compilation and five warmup calls are excluded. Collector
+variants explicitly collect before timing; collections during the batch count. Arena
+memory is released at process exit, so equivalent memory use is not established.
 
 | Workload | Guile us | Interpreter arena us | Interpreter GC us | Native arena us | Native GC us [IQR] | Guile/native GC | Native entries/call |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -92,7 +79,9 @@ Prepared microseconds per checked invocation; native GC IQR is inclusive 25th–
 | goops-dispatch-1k | 109.250 | 738.493 | 758.745 | 782.584 | 789.593 [788.245, 793.573] | 0.138× | 0 |
 | goops-allocate-200 | 54.750 | 117.378 | 108.967 | 125.363 | 114.980 [114.609, 115.844] | 0.476× | 0 |
 
-First-call and whole-process medians are separate from prepared timing. Whole-process durations include setup, compilation, warmup and the full batch, and are not standalone startup measurements. Native compilation remains a material first-use cost.
+First-call and whole-process medians are separate from prepared timing. Whole-process
+durations include setup, compilation, warmup and the full batch, and are not standalone
+startup measurements. Native compilation remains a material first-use cost.
 
 | Workload | Guile first ms | Native GC first ms | Guile process ms | Native GC process ms |
 |---|---:|---:|---:|---:|
@@ -121,14 +110,12 @@ First-call and whole-process medians are separate from prepared timing. Whole-pr
 | goops-dispatch-1k | 0.195 | 1.406 | 50.973 | 24.395 |
 | goops-allocate-200 | 0.107 | 0.222 | 49.870 | 15.352 |
 
-Source/build/verification/timing snapshot: `vile-resume.i_n_pyk2`. Native backend345 is the last verified runtime used here; the arithmetic candidate being developed afterward is not represented by these numbers. Raw data, full ranges, compiler/binary/source hashes, provenance, idle records and logs are archived in the recovery `validation/benchmark347` directory.
+Source/build/verification/timing snapshot: `vile-resume.i_n_pyk2`. Native backend345 is
+the last verified runtime used here; the arithmetic candidate being developed afterward
+is not represented by these numbers. Raw data, full ranges, compiler/binary/source
+hashes, provenance, idle records and logs are archived in the recovery
+`validation/benchmark347` directory.
 
-Reproduce from a verified Mac snapshot using separate serial jobs: `compare.py build`, `verify`, `scaling`, then `measure`; use the same `--samples` value for every phase. The public default is 31 samples. This baseline used 9.
-
-The vector-read dispatch comparison is in [DISPATCH-355.md](DISPATCH-355.md), covering both the 24 numeric workloads and the 12 mock-WM workloads.
-
-The division/vector-write dispatch comparison is in [PRIMITIVE-356.md](PRIMITIVE-356.md), covering both the 24 numeric workloads and the 12 mock-WM workloads.
-
-The native-vector candidate and its regressions are recorded in [VECTOR-357.md](VECTOR-357.md). Further optimization is pending.
-
-The retained native-vector and binding-cache comparison is in [GUARDS-358.md](GUARDS-358.md), including both suites and all losses.
+Reproduce from a verified Mac snapshot using separate serial jobs: `compare.py build`,
+`verify`, `scaling`, then `measure`; use the same `--samples` value for every phase. The
+public default is 31 samples. This baseline used 9.

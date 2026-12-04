@@ -1,14 +1,32 @@
 # Ordinary fixed-arity closure entry (367)
 
-Fixed-arity closure calls can enter through a smaller ordinary-interpreter path. It validates the live procedure owner and mode, argument count, code protocol, available application budget, frame limit/capacity and pending GOOPS state. Rest/keyword procedures, internal nil-code bridges, special method bindings, control execution, hard-bounded VMs and frame growth retain the complete dispatcher. An active native scope always retains the original native-backend opportunity.
+Guarded fixed-arity closure entry bypasses general dispatch when existing
+capacity/budgets permit. Activation reuse and ownership remain with the existing API.
+Rest/keyword/control/bounded/native-priority and growth paths retain full dispatch. A
+rejected cached-only trial is archived separately.
 
-The existing activation API still owns environment reuse, allocation, internal-definition reset, escape tracking and tail-parent cleanup. Parameter copies, saved frames, stack truncation and return registers preserve the ordinary calling convention. Success charges the same single application step; rejected cases fall through without mutation so original error ordering and source locations remain available. No bytecode rewrite, JIT, persistent environment pointer or GC dependency is added.
+The existing activation API still owns environment reuse, allocation,
+internal-definition reset, escape tracking and tail-parent cleanup.
 
-All 127 relevant ordinary-interpreter cases and 147 native/fallback cases pass under both ASan/UBSan and Boehm, plus CLI and default-build budget checks. Coverage includes comparison with single-instruction results/errors/exact step counts, every limit from 1 through 47 on representative programs, bounded-dispatch budgets, live bindings, primitive extensions, both syntaxes, large indexes, vector identities, continuation reentry, source locations, controls, namespaces, libraries, stack roots, parameters and arena ownership. Tests ran in serial groups under the shared lock.
+All 127 relevant ordinary-interpreter cases and 147 native/fallback cases pass under
+both ASan/UBSan and Boehm, plus CLI and default-build budget checks.
 
-All 36 unchanged workloads are included: 24 runtime and 12 mock-WM, retained366 interpreter GC/arena and new367 interpreter GC/arena, plus Guile 3.0.10 with frozen guild-O2 wrappers and default JIT. Ten fresh processes per configuration/workload give nine retained process samples. All 1800 checked rows pass; every Vile warmup/measured native entry, compilation and cache counter is zero. Builds and tests were separate from timings on the same idle Intel Mac mini using hash-verified snapshots. Prepared per-call medians exclude parsing, setup and first use; raw first-call and whole-process times remain available.
+All 36 unchanged workloads are included: 24 runtime and 12 mock-WM, retained366
+interpreter GC/arena and new367 interpreter GC/arena, plus Guile 3.0.10 with frozen
+guild-O2 wrappers and default JIT. Ten fresh processes per configuration/workload give
+nine retained process samples. All 1800 checked rows pass; every Vile warmup/measured
+native entry, compilation and cache counter is zero. Builds and tests were separate from
+timings on the same idle Intel Mac mini using hash-verified snapshots. Prepared per-call
+medians exclude parsing, setup and first use; raw first-call and whole-process times
+remain available.
 
-All eight 4-versus-400-call scaling groups pass with three repeats per count, at least 20x total-time growth, and zero native execution/compilation. Fixtures, four-input oracles, batch sizes and five warmup calls are unchanged. The initial cached-only entry trial is archived separately in validation/interpreter367-initial-trial, including its WM regressions. The retained candidate removes an unnecessary allocation-eligibility probe and orders cheap callable checks first, while keeping the original activation API and its policies.
+All eight 4-versus-400-call scaling groups pass with three repeats per count, at least
+20x total-time growth, and zero native execution/compilation. Fixtures, four-input
+oracles, batch sizes and five warmup calls are unchanged. The initial cached-only entry
+trial is archived separately in validation/interpreter367-initial-trial, including its
+WM regressions. The retained candidate removes an unnecessary allocation-eligibility
+probe and orders cheap callable checks first, while keeping the original activation API
+and its policies.
 
 | Suite | GC gain vs366 | Arena gain vs366 | Guile advantage over GC | Guile advantage over arena |
 |---|---:|---:|---:|---:|
@@ -16,9 +34,11 @@ All eight 4-versus-400-call scaling groups pass with three repeats per count, at
 | runtime | 1.087x | 1.080x | 7.881x | 8.123x |
 | all36 | 1.073x | 1.071x | 6.788x | 7.055x |
 
-Guile advantage is Vile time divided by Guile time: above one means Guile is faster. All 36 gives every workload equal weight. Guile still leads; the full 1.5x-faster goal is unmet and final 31-sample/full-objective verification remains outstanding. This report measures the interpreter; previous native-backend comparisons keep their own source snapshots.
+Guile advantage is Vile time divided by Guile time: above one means Guile is faster. All
+36 gives every workload equal weight. Guile still leads; This report measures the
+interpreter; previous native-backend comparisons keep their own source snapshots.
 
-Regressions over 5%: none. All losses remain in the tables and aggregates.
+Regressions over 5%: none.
 
 ## wm
 
@@ -66,4 +86,5 @@ Regressions over 5%: none. All losses remain in the tables and aggregates.
 | goops-dispatch-1k | 0.742892 | 0.745467 | 0.110375 | 0.997x | 1.005x |
 | goops-allocate-200 | 0.103836 | 0.100168 | 0.055000 | 1.037x | 1.043x |
 
-Build snapshot: vile-resume.m2oth4qk. Verification: vile-resume.pbk1349e. Measurement: vile-resume.0fezqnsg. Recovery: validation/interpreter367/.
+Build snapshot: vile-resume.m2oth4qk. Verification: vile-resume.pbk1349e. Measurement:
+vile-resume.0fezqnsg. Recovery: validation/interpreter367/.

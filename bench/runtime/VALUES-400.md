@@ -1,22 +1,32 @@
 # Multiple-values forwarding (400)
 
-Tail values calls with at least two arguments can forward their handles directly to the immediate private call-with-values consumer. The existing stack buffer, finish_call API and iterative application loop replace a transient packet and its item-array clone. Dead handles still clear, captured environments retain their ownership, and forwarding preserves the bridge instruction and consumer application charges. The instruction-only bridge is shared; every Procedure still owns its original VM. No metadata fields, allocator or GC dependency were added. No compiler or standard-library source changed.
+Tail multiple-value calls forward directly to a private consumer, removing transient
+packets. This revision enables forwarding only for unlimited ordinary execution; default
+positive budgets retain packets until [401](BUDGET-401.md). A separate allocation
+fixture falls from 12,433/1,121,233 bytes at 100/10,000 iterations to about 1,233/1,234
+bytes.
 
-Only the ordinary dispatcher enables forwarding. Positive instruction budgets, external evaluation control, bounded owners and active native execution retain the original packet protocol. Options defaults to a one-million-step budget, so its default multiple-value packet protocol remains in use. The prepared comparisons below use unlimited steps, as in the frozen protocol; they do not establish the same gains under the default positive budget. Zero/one results and published/retained multiple-value results keep their original representation.
+All 91 focused cases pass per ordinary/native sanitizer/Boehm configuration.
 
-A fixed producer/consumer allocation regression retains about 12,433 bytes for 100 iterations and 1,121,233 bytes for 10,000 on retained394. This revision retains 1,233 and about 1,234 bytes in all four configurations: fixed entry storage instead of approximately 112 bytes per iteration. This separate allocation fixture is not substituted into the performance aggregate. The prepared values workload includes capturing closures and other work.
+Final qualification passes 420 ordinary and 349 native cases per sanitizer/Boehm mode,
+plus two CLI cases and one default-build budget case (1,541 checks).
 
-All 91 focused cases pass per ordinary/native sanitizer/Boehm configuration. Coverage includes aliases and live bindings, mutation, every budget/error/effect boundary, 300 arguments, captured producer/consumer continuations, 4,096 nested values consumers, rejection without mutation, dead handles and cross-VM ownership. One fixture initially assigned an immutable Options field; the test was corrected to replace the whole options value. Its 84 completed unaffected ordinary sanitizer cases were reused only after exact runtime/test/log hash checks; the corrected seven-test file reran. Other configurations ran all 91 cases. Four baseline probes pass in each configuration; no failing functional baseline is claimed. The measured baseline allocation exceeds the new bound.
+Both complete comparisons use the same idle Intel Mac mini, Guile 3.0.10 with guild
+-O2/default JIT, all 24 runtime and 12 mock-WM workloads, both collectors, frozen
+four-input oracles, original batches and five warmups. Both baselines are retained394.
+Each engine records 5,760 observations: 31 retained rounds plus uniformly excluded
+round0, with 144 separate preparations and 46 passing scaling groups. All 4,608 paired
+native hit/deopt observations match. Interpreted native/JIT counters are zero; warmup
+and measured processes compile no native code. Builds, tests, preparation, timing and
+analysis ran separately under the shared Mac lock from hash-verified snapshots.
 
-Final qualification passes 420 ordinary and 349 native cases per sanitizer/Boehm mode, plus two CLI cases and one default-build budget case (1,541 checks). The original wrapper completed all four broad phases, then stopped because its snapshot omitted the CLI helper. A corrected same-source snapshot preserves every broad result and executes only the CLI/default checks; original and corrected job records are retained. Exact compatible focused groups were seeded into the full gate only with matching source and log hashes; new combinations compiled again. Every completed phase and checkpoint is preserved.
-
-Actual production C for all four variants contains full-width indices and no packet/array creation or recursive consumer application in the forwarding helper. Existing closure entry, activation, finish_call, charging, push and file-return helpers match retained394 after narrowly normalizing generated discard identifiers. The shared application function adds one flag and the values-only branch. Controlled dispatch changes only an unconditional Result handoff scope and uses the false wrapper; independent single-step/internal entry also uses that wrapper. Layouts and old field offsets remain unchanged (Function: 368 bytes). C eligibility is not a speed result.
-
-Both complete comparisons use the same idle Intel Mac mini, Guile 3.0.10 with guild -O2/default JIT, all 24 runtime and 12 mock-WM workloads, both collectors, frozen four-input oracles, original batches and five warmups. Both baselines are retained394. Each engine records 5,760 observations: 31 retained rounds plus uniformly excluded round0, with 144 separate preparations and 46 passing scaling groups. All 4,608 paired native hit/deopt observations match. Interpreted native/JIT counters are zero; warmup and measured processes compile no native code. Builds, tests, preparation, timing and analysis ran separately under the shared Mac lock from hash-verified snapshots.
-
-This revision is retained for the allocation reduction and broad interpreted gains, with every loss included. Interpreted GC gains 1.2% overall and arenas 2.0%; the prepared values workload gains 40.5% and 23.9%. Native GC gains 0.9%; its arena estimate gains 0.3% with a confidence interval including parity. Equally weighted geometric means include every workload. Ratios above one favor candidate or Vile. Guile remains about five times faster than interpreted Vile overall; the full 1.5x goal is unmet. R7RS compatibility and first-use results remain separate, with no full R7RS performance aggregate claimed.
-
-Known regressions remain material: interpreted GC continuation escape takes 22.1% longer and tail summation 26.4% longer. Native GC string scanning takes 8.4% longer and arena list mapping 5.2% longer. Their causes are unproven. Follow-up auditing found exact C matches for all nine numeric kernels, three selection helpers, checked arithmetic and the loop-fusion entry. Representative Subtract/Add address-normalized disassembly also matches; some CFGs remain unresolved and linear decoding includes non-code bytes. No whole-function instruction total or causal performance attribution is made.
+Known regressions remain material: interpreted GC continuation escape takes 22.1% longer
+and tail summation 26.4% longer. Native GC string scanning takes 8.4% longer and arena
+list mapping 5.2% longer. Their causes are unproven. Follow-up auditing found exact C
+matches for all nine numeric kernels, three selection helpers, checked arithmetic and
+the loop-fusion entry. Representative Subtract/Add address-normalized disassembly also
+matches; some CFGs remain unresolved and linear decoding includes non-code bytes. No
+whole-function instruction total or causal performance attribution is made.
 
 | Engine | Suite | GC gain vs394 | Arena gain vs394 | Guile/Vile GC | Guile/Vile arena |
 |---|---|---:|---:|---:|---:|
@@ -27,7 +37,9 @@ Known regressions remain material: interpreted GC continuation escape takes 22.1
 | native | runtime | 1.0051x | 1.0030x | 1.5332x | 1.5804x |
 | native | all36 | 1.0091x | 1.0032x | 1.1550x | 1.1723x |
 
-95% paired-round percentile bootstrap intervals use 2,000 deterministic resamples within each fixed workload, seed393031. They describe observed process variation, not unseen-program performance.
+95% paired-round percentile bootstrap intervals use 2,000 deterministic resamples within
+each fixed workload, seed393031. They describe observed process variation, not
+unseen-program performance.
 
 | Engine | GC gain interval | Arena gain interval | Guile/Vile GC interval | Guile/Vile arena interval |
 |---|---:|---:|---:|---:|
@@ -126,4 +138,8 @@ Known regressions remain material: interpreted GC continuation escape takes 22.1
 | values-consumer-1k | 0.001558 | 0.001553 | 0.004417 | 1.003x | 1.000x |
 | vector-update-2k | 0.060878 | 0.059082 | 0.016167 | 1.030x | 0.996x |
 
-Build: `vile-resume.p1lvvcpw`. Final gate: `vile-resume.t1b51ive`. Preparation/measurement: `vile-resume.o_zg1o23`. Recovery: `validation/values-forward400/`. Source/patch, all production binaries/C/ASM/CFGs, raw matrices and caches, frozen inputs, allocation records, baseline/focus/full logs, reuse proofs and failed fixture evidence are preserved.
+Build: `vile-resume.p1lvvcpw`. Final gate: `vile-resume.t1b51ive`.
+Preparation/measurement: `vile-resume.o_zg1o23`. Recovery:
+`validation/values-forward400/`. Source/patch, all production binaries/C/ASM/CFGs, raw
+matrices and caches, frozen inputs, allocation records, baseline/focus/full logs, reuse
+proofs and failed fixture evidence are preserved.

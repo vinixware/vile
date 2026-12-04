@@ -1,16 +1,24 @@
 # Private native dynamic-wind callbacks (389)
 
-The native binding lowerer recognizes the exact existing dynamic-wind bridge and three proven private zero-argument callbacks. It uses the existing lexical-frame lowering to run before, body and after in order, preserves the body result across after, and adds a barrier that prevents private recursion from skipping pending callbacks. Scalar/captured writes and vector mutations retain the existing native transaction validation and rollback. No per-call closure, activation or WindFrame is needed in an admitted graph.
+Proven private zero-argument dynamic-wind callbacks lower to native locals in
+before/body/after order. Continuations, host reentry, and observable/unsupported extents
+retain VM execution. Speculative writes roll back before replay; private recursion
+cannot skip after callbacks.
 
-Admission requires that no callback can observe or escape the extent: continuation capture/invocation, host reentry, unsupported protocols and other observable control keep the full VM path. Unsupported arities, result protocols or size limits also decline. Native failure rolls back speculative writes before the original VM operation runs. This is backend eligibility, not a restriction on Scheme/Vile behavior. Future native escape support must preserve this decline or explicitly model wind extents. No native ABI, ordinary runtime, compiler/standard-library source or GC dependency changes.
+All 25 new semantic/safety cases pass on unchanged retained 388 and candidate under
+sanitizer and Boehm.
 
-All 25 new semantic/safety cases pass on unchanged retained 388 and candidate under sanitizer and Boehm. They cover both frontends, callback order, tail/nontail and nested calls, saved vector identity, local reset, fresh capture providers, rebinding/foreign owners/near bridge shapes, journal overflow, exact located errors, step/frame controls, borrowed arenas, 64/65-slot boundaries, and continuation capture/GC replay in all three stages. Two separate admission probes return correct values but fail at native-plan assertions on baseline; both pass on candidate. Full candidate coverage is 261 native cases per mode, two CLI cases and the default-build budget check. Source/log hash proofs carry 72 completed cases per mode into the full gate; they are not rerun. The first baseline recorder path-conversion failure and its carried successful sanitizer group remain preserved.
-
-Both actual production host outputs preserve entry allocation and dynamic-access counts. A separate validation-only compiler wrapper captures the emitted wind kernel C and assembly with correct four-input results and native hits in both collectors. It is absent from the primary preparation/timing environment. The prepared cache kernel has identical machine text to that captured source build in each collector. The generated kernel has no VM application, WindFrame or heap-allocation calls.
-
-The comparison uses all 24 runtime and 12 mock-WM workloads, both collectors, frozen four-input oracles, batches and five warmups, Guile 3.0.10 guild-O2/default-JIT wrappers, and 31 retained samples after excluding sample 0. All 5,760 observations pass. Configurations/hash lists are pinned to the previous verified archive before this run and checked with programs/binaries before and after measurement. The 144 cold preparations run separately; warmup/measured compilation is zero. All 46 scaling groups pass 4 versus 400 calls with three repeats and at least 20x elapsed growth. Of 2,304 paired native counters, only the 64 dynamic-wind pairs gain native hits as intended; all other hit/deopt counters match. Builds, tests, capture, preparation and timings run serially from hash-verified snapshots under the shared Mac lock, with idle checks before timings. R7RS first-use results remain separate.
-
-Only native-gated production files change. The [interpreted result](FRAMES-387.md) remains unchanged. Ratios above one favor candidate or Vile; aggregates are equal-weight geometric means and every loss remains included. This candidate is retained after complete verification and comparison. The full 1.5x goal remains unmet; the all-36 result is below that threshold.
+The comparison uses all 24 runtime and 12 mock-WM workloads, both collectors, frozen
+four-input oracles, batches and five warmups, Guile 3.0.10 guild-O2/default-JIT
+wrappers, and 31 retained samples after excluding sample 0. All 5,760 observations pass.
+Configurations/hash lists are pinned to the previous verified archive before this run
+and checked with programs/binaries before and after measurement. The 144 cold
+preparations run separately; warmup/measured compilation is zero. All 46 scaling groups
+pass 4 versus 400 calls with three repeats and at least 20x elapsed growth. Of 2,304
+paired native counters, only the 64 dynamic-wind pairs gain native hits as intended; all
+other hit/deopt counters match. Builds, tests, capture, preparation and timings run
+serially from hash-verified snapshots under the shared Mac lock, with idle checks before
+timings. R7RS first-use results remain separate.
 
 | Suite | GC gain vs388 | Arena gain vs388 | Guile/Vile GC | Guile/Vile arena |
 |---|---:|---:|---:|---:|
@@ -18,11 +26,18 @@ Only native-gated production files change. The [interpreted result](FRAMES-387.m
 | runtime | 1.275x | 1.292x | 1.533x | 1.575x |
 | all36 | 1.179x | 1.186x | 1.150x | 1.166x |
 
-The private wind workload improves 346.0x with GC (148.997 to 0.431us) and 461.3x with arenas (152.507 to 0.331us). Guile takes 12.833us. These callbacks mutate private numeric state; observable control retains the VM. The aggregate above includes every other workload.
+The private wind workload improves 346.0x with GC (148.997 to 0.431us) and 461.3x with
+arenas (152.507 to 0.331us). Guile takes 12.833us. These callbacks mutate private
+numeric state; observable control retains the VM. The aggregate above includes every
+other workload.
 
-All 36 95% paired-round bootstrap intervals: GC gain 1.176–1.184x; arena gain 1.184–1.192x; Guile/Vile GC 1.147–1.152x; Guile/Vile arena 1.164–1.168x. The analysis uses 2,000 deterministic paired-round resamples within each fixed workload (seed 389031), estimating observed process variation, not unseen-program performance. Primary medians and weights are unchanged.
+All 36 95% paired-round bootstrap intervals: GC gain 1.176–1.184x; arena gain
+1.184–1.192x; Guile/Vile GC 1.147–1.152x; Guile/Vile arena 1.164–1.168x. The analysis
+uses 2,000 deterministic paired-round resamples within each fixed workload (seed
+389031), estimating observed process variation, not unseen-program performance. Primary
+medians and weights are unchanged.
 
-Regressions above 5%: runtime/bytevector-fill-4k (gc, 1.058x elapsed). All remain included.
+Regressions above 5%: runtime/bytevector-fill-4k (gc, 1.058x elapsed).
 
 ## wm
 
@@ -70,4 +85,6 @@ Regressions above 5%: runtime/bytevector-fill-4k (gc, 1.058x elapsed). All remai
 | goops-dispatch-1k | 0.779430 | 0.780559 | 0.110375 | 0.999x | 1.000x |
 | goops-allocate-200 | 0.085543 | 0.085647 | 0.055000 | 0.999x | 1.001x |
 
-Build: `vile-resume.1epskmsf`. Verification: `vile-resume.ikjilm3p`. Preparation/measurement: `vile-resume.k9w6_y4o`. Actual source capture: `vile-resume.qllbq75m`. Native baseline: `vile-resume.igmxkl1a/native-index388/native`.
+Build: `vile-resume.1epskmsf`. Verification: `vile-resume.ikjilm3p`.
+Preparation/measurement: `vile-resume.k9w6_y4o`. Actual source capture:
+`vile-resume.qllbq75m`. Native baseline: `vile-resume.igmxkl1a/native-index388/native`.

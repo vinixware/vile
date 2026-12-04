@@ -1,16 +1,22 @@
 # Reuse ordinary closure entry for wind callbacks (384)
 
-Interpreted dynamic-wind gains 1.073x with GC and 1.064x with arenas. Both full-suite aggregates remain effectively flat. This targeted improvement does not establish the overall speed goal.
+Four dynamic-wind callback sites reuse guarded ordinary closure entry. Full application
+handles native-priority, bounded, controlled, special, budget, and growth cases.
+Dynamic-wind gains 1.073× with GC and 1.064× with arenas; complete-suite aggregates are
+effectively flat.
 
-Four dynamic-wind callback sites reuse the existing guarded cached closure entry, with a separate specialization for each callback site. Active native scopes go directly to full application. Bounded owners, controlled evaluation, active native scopes, special procedures, owner/arity failures, exhausted budgets and frame growth retain full application. The activation API continues to own allocation, reuse and lifetimes. No frame identities, wind-chain updates, callback operands, private bridge slots or snapshot ownership change. The new helper has no allocation or clone calls in any of the four actual production C outputs; generated C and callback disassembly are preserved.
+Six shared regressions and two optional-native regressions pass on both the unchanged
+382 baseline and the candidate under ASan/UBSan and Boehm.
 
-Six shared regressions and two optional-native regressions pass on both the unchanged 382 baseline and the candidate under ASan/UBSan and Boehm. This is a performance optimization; no functional baseline failure is claimed. Cases cover exact step/frame limits against bounded full application, results and errors, multishot captures inside each callback, captured parents and published locations, primitive/rest/host/foreign calls, parameter extents with host reentry, Vile syntax, native priority and replay after native-scope cleanup. The broader gate passes 350 ordinary and 226 native cases per mode, including winding, continuation, parameter, control, ownership and numeric tests, plus two CLI cases and one default-build budget check.
-
-Both engines and collectors are compared separately with retained 382 and Guile 3.0.10 on the same idle Intel Mac mini. Each full suite includes 24 runtime and 12 mock-WM workloads with unchanged fixtures, four-input oracles, batches, five warmups and frozen guild-O2/default-JIT Guile wrappers. Ten fresh processes per configuration give nine retained samples after excluding sample zero. Both 1,800-row matrices pass every result check; interpreted rows have all native counters zero. Optional-native preparation records 144 cold observations in a separate job, with zero warmup/measured compilation thereafter. Native scaling has 46 groups and ordinary scaling 18; all check 4 versus 400 calls, three repeats and at least 20x elapsed growth.
-
-Builds, focused tests, cache preparation and timings run serially from hash-verified snapshots, with at most one validation job and idle checks before measurement. Prepared medians exclude setup/first use; workload loading/macro work remains included. All workloads, losses, raw process/first-call data and native caches remain available. R7RS first-use benchmarks remain separate.
-
-Ratios above one favor the candidate or Vile, respectively. Aggregates are equal-weight geometric means. The full 1.5x goal remains unproven; final 31-sample/full-objective verification is outstanding.
+Both engines and collectors are compared separately with retained 382 and Guile 3.0.10
+on the same idle Intel Mac mini. Each full suite includes 24 runtime and 12 mock-WM
+workloads with unchanged fixtures, four-input oracles, batches, five warmups and frozen
+guild-O2/default-JIT Guile wrappers. Ten fresh processes per configuration give nine
+retained samples after excluding sample zero. Both 1,800-row matrices pass every result
+check; interpreted rows have all native counters zero. Optional-native preparation
+records 144 cold observations in a separate job, with zero warmup/measured compilation
+thereafter. Native scaling has 46 groups and ordinary scaling 18; all check 4 versus 400
+calls, three repeats and at least 20x elapsed growth.
 
 | Engine | Suite | GC gain vs382 | Arena gain vs382 | Guile/Vile GC | Guile/Vile arena |
 |---|---|---:|---:|---:|---:|
@@ -21,7 +27,7 @@ Ratios above one favor the candidate or Vile, respectively. Aggregates are equal
 | native | runtime | 1.006x | 1.002x | 1.192x | 1.220x |
 | native | all36 | 1.004x | 1.000x | 0.966x | 0.979x |
 
-interpreter regressions above 5%: none. All losses remain included.
+interpreter regressions above 5%: none.
 
 ## interpreter / wm
 
@@ -69,7 +75,7 @@ interpreter regressions above 5%: none. All losses remain included.
 | goops-dispatch-1k | 0.748949 | 0.746768 | 0.110250 | 1.003x | 1.002x |
 | goops-allocate-200 | 0.081350 | 0.081401 | 0.054500 | 0.999x | 1.002x |
 
-native regressions above 5%: none. All losses remain included.
+native regressions above 5%: none.
 
 ## native / wm
 
@@ -117,4 +123,6 @@ native regressions above 5%: none. All losses remain included.
 | goops-dispatch-1k | 0.789103 | 0.783614 | 0.109000 | 1.007x | 1.007x |
 | goops-allocate-200 | 0.085298 | 0.086285 | 0.054750 | 0.989x | 1.001x |
 
-Build: `vile-resume.swpsqhno`. Verification: `vile-resume.8rd2za0h`. Ordinary measurement: `vile-resume.wv2q0t_m`. Native measurement: `vile-resume.wv2q0t_m`. Recovery: `validation/wind384/`.
+Build: `vile-resume.swpsqhno`. Verification: `vile-resume.8rd2za0h`. Ordinary
+measurement: `vile-resume.wv2q0t_m`. Native measurement: `vile-resume.wv2q0t_m`.
+Recovery: `validation/wind384/`.

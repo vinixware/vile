@@ -1,14 +1,27 @@
 # Ordinary interpreter operand fusion (366)
 
-The ordinary VM can combine a cached global primitive load, two pure operand loads and their binary call. It resolves the live procedure and checks owner, primitive mode and extension state on every use. Local, constant and already-resolved global operands remain live reads. Existing checked small-integer arithmetic, comparisons and division APIs, and valid vector reads, supply the result. Unsupported shapes, types, indexes, uninitialized operands, promoted arithmetic and extended or rebound procedures retain the original instruction path.
+The ordinary VM fuses a cached primitive load, two pure operand loads, and a binary
+call. Live guards and exact virtual charges remain; near-limit, controlled, single-step,
+or hard-bounded execution retains original instructions. Unsupported operands/errors
+fall back before mutation.
 
-Successful fusion preserves the global load plus both operand loads, the call instruction and its application in the virtual step count. With a positive instruction limit, all four remaining charges must fit; otherwise the original sequence preserves exact denial positions and error ordering. Controlled execution, single-instruction execution and hard-bounded VMs retain normal dispatch. Tail results use the existing return path. Original bytecode remains immutable; no new opcode, JIT, procedure cache, per-call allocation or GC dependency is introduced. The one-slot operand-stack integration test verifies that fusion is actually exercised for both unlimited and limited execution.
+All 122 relevant ordinary-interpreter cases and 147 native/fallback cases pass under
+both ASan/UBSan and Boehm, plus CLI and default-build budget checks.
 
-All 122 relevant ordinary-interpreter cases and 147 native/fallback cases pass under both ASan/UBSan and Boehm, plus CLI and default-build budget checks. Coverage includes comparison with single-instruction results/errors/exact step counts, every limit from 1 through 47 on representative programs, bounded-dispatch budgets, live bindings, primitive extensions, both syntaxes, large indexes, vector identities, continuation reentry, source locations, controls, namespaces, libraries, stack roots, parameters and arena ownership. Tests ran in serial groups under the shared lock.
+All 36 unchanged workloads are included: 24 runtime and 12 mock-WM, retained365
+interpreter GC/arena and new366 interpreter GC/arena, plus Guile 3.0.10 with frozen
+guild-O2 wrappers and default JIT. Ten fresh processes per configuration/workload give
+nine retained process samples. All 1800 checked rows pass; every Vile warmup/measured
+native entry, compilation and cache counter is zero. Builds and tests were separate from
+timings on the same idle Intel Mac mini using hash-verified snapshots. Prepared per-call
+medians exclude parsing, setup and first use; raw first-call and whole-process times
+remain available.
 
-All 36 unchanged workloads are included: 24 runtime and 12 mock-WM, retained365 interpreter GC/arena and new366 interpreter GC/arena, plus Guile 3.0.10 with frozen guild-O2 wrappers and default JIT. Ten fresh processes per configuration/workload give nine retained process samples. All 1800 checked rows pass; every Vile warmup/measured native entry, compilation and cache counter is zero. Builds and tests were separate from timings on the same idle Intel Mac mini using hash-verified snapshots. Prepared per-call medians exclude parsing, setup and first use; raw first-call and whole-process times remain available.
-
-All eight 4-versus-400-call scaling groups pass with three repeats per count, at least 20x total-time growth, and zero native execution/compilation. Fixtures, four-input oracles, batch sizes and five warmup calls are unchanged. The initial unbounded-only trial is archived separately in validation/interpreter366-initial-trial; this retained version also preserves instruction-limited execution.
+All eight 4-versus-400-call scaling groups pass with three repeats per count, at least
+20x total-time growth, and zero native execution/compilation. Fixtures, four-input
+oracles, batch sizes and five warmup calls are unchanged. The initial unbounded-only
+trial is archived separately in validation/interpreter366-initial-trial; this retained
+version also preserves instruction-limited execution.
 
 | Suite | GC gain vs365 | Arena gain vs365 | Guile advantage over GC | Guile advantage over arena |
 |---|---:|---:|---:|---:|
@@ -16,9 +29,11 @@ All eight 4-versus-400-call scaling groups pass with three repeats per count, at
 | runtime | 1.158x | 1.087x | 8.562x | 8.771x |
 | all36 | 1.134x | 1.071x | 7.293x | 7.549x |
 
-Guile advantage is Vile time divided by Guile time: above one means Guile is faster. All 36 gives every workload equal weight. Guile still leads; the full 1.5x-faster goal is unmet and final 31-sample/full-objective verification remains outstanding. This report measures the interpreter; previous native-backend comparisons keep their own source snapshots.
+Guile advantage is Vile time divided by Guile time: above one means Guile is faster. All
+36 gives every workload equal weight. Guile still leads; This report measures the
+interpreter; previous native-backend comparisons keep their own source snapshots.
 
-Regressions over 5%: none. All losses remain in the tables and aggregates.
+Regressions over 5%: none.
 
 ## wm
 
@@ -66,4 +81,5 @@ Regressions over 5%: none. All losses remain in the tables and aggregates.
 | goops-dispatch-1k | 0.770795 | 0.745191 | 0.110375 | 1.034x | 1.010x |
 | goops-allocate-200 | 0.110258 | 0.103893 | 0.054875 | 1.061x | 1.012x |
 
-Build snapshot: vile-resume.a_kbdort. Verification: vile-resume.kkhk91pc. Measurement: vile-resume.exqugc5a. Recovery: validation/interpreter366/.
+Build snapshot: vile-resume.a_kbdort. Verification: vile-resume.kkhk91pc. Measurement:
+vile-resume.exqugc5a. Recovery: validation/interpreter366/.

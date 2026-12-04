@@ -1,18 +1,22 @@
 # Integer recurrence execution at cached closure entry (391)
 
-The interpreter recognizes a small, guarded two-parameter integer recurrence and executes its complete iterations at the existing cached closure-entry transition. It keeps the original bytecode and falls back before unsupported operands, rebinding, overflow, escaped environments, controls, allocation ownership or incomplete instruction budgets require the VM. Every complete iteration retains all 19 virtual instruction/application charges. No per-call plan allocation, native code, new GC dependency or compiler/standard-library change is involved.
+Guarded two-parameter integer recurrences execute at cached closure entry with 19
+virtual charges per complete iteration. Original bytecode/dispatcher remain. Unsupported
+operands, rebinding, overflow, escaping/control/owner conditions, and incomplete budgets
+fall back. The earlier header-dispatch trial was rejected for broader regressions.
 
-Compilation admits only already resolved, owned primitive comparison and arithmetic operators. Runtime checks still read their live values. Arbitrary closures, cons and unresolved or hygienic fallback bindings retain ordinary execution. The optional native backend retains first refusal, and controlled/single-step loops retain their original execution. Scalar parameters and charges commit once after a successful prefix; both updates read the old parameters.
+All 22 focused cases pass in both engine builds under ASan/UBSan and Boehm.
 
-The earlier header-dispatch trial (390) is not retained: although two loops improved, higher-order calls and list/string construction regressed substantially. This revision restores the common dispatcher byte for byte, filters unsupported operators at compilation, and runs the recurrence after the normal closure transition. The common dispatcher source is byte-identical to retained389. All four production C recurrence loops have zero generic array_get/array_set calls and no heap allocation or VM dispatch/application/activation. Actual C and assembly are archived; checked arithmetic update leaves remain outlined.
-
-Assembly diagnostic correction (393): the original label-delimited `otool` span for `Machine.run` extends beyond its true symbol boundary after embedded jump-table bytes. Its 3,172/3,173 instruction totals and span-based generic-call counts are withdrawn. Exact C recurrence audits and all benchmark observations, ratios and losses above/below are unchanged. Corrected audits use `nm` symbol ranges and symbol-specific LLVM disassembly; instruction counts require a complete control-flow graph. The original archive report is preserved with an `AUDIT-CORRECTION-393.json` addendum.
-
-All 22 focused cases pass in both engine builds under ASan/UBSan and Boehm. They cover parallel updates, comparison polarity, live operator/self rebinding, overflow promotion, exact budgets and error positions, continuation/GC replay, captured locations, foreign owners, cancellation, bounded arenas, source syntax and fallback admission. The unchanged 390 baseline passes semantic results but fails four new performance/admission probes as expected; one rebinding case passes. The final source passes 410 ordinary and 339 native cases per sanitizer/Boehm mode, plus two CLI cases and the default-build budget check.
-
-Both complete comparisons use the same idle Intel Mac mini, Guile 3.0.10 (guild -O2/default JIT), all 24 runtime and 12 mock-WM workloads, both collectors, frozen four-input oracles, unchanged batches and five warmups. Each engine has 5,760 observations: 31 retained process rounds per case/configuration plus uniformly excluded sample zero. Preparation is separate (144 cold observations per engine), warmup/measured compilation is zero, and ordinary native/JIT counters are zero. All 46 scaling groups per engine pass 4 versus 400 calls with at least 20x elapsed growth. All 4,608 paired native hit/deopt observations match the baselines. Builds, tests, preparation, analysis and timing run separately and serially from hash-verified snapshots under the shared Mac lock.
-
-This revision is retained for its interpreted gain, with the native losses below explicitly included. Ratios above one favor candidate or Vile, respectively; aggregates are equal-weight geometric means over every workload. Interpreted comparisons use retained 387; native comparisons use retained 389. R7RS compatibility/first-use results remain separate, with no full R7RS timing aggregate claimed. The full 1.5x goal remains unmet: Guile is about 5.2x faster than interpreted Vile across all 36 workloads.
+Both complete comparisons use the same idle Intel Mac mini, Guile 3.0.10 (guild
+-O2/default JIT), all 24 runtime and 12 mock-WM workloads, both collectors, frozen
+four-input oracles, unchanged batches and five warmups. Each engine has 5,760
+observations: 31 retained process rounds per case/configuration plus uniformly excluded
+sample zero. Preparation is separate (144 cold observations per engine), warmup/measured
+compilation is zero, and ordinary native/JIT counters are zero. All 46 scaling groups
+per engine pass 4 versus 400 calls with at least 20x elapsed growth. All 4,608 paired
+native hit/deopt observations match the baselines. Builds, tests, preparation, analysis
+and timing run separately and serially from hash-verified snapshots under the shared Mac
+lock.
 
 | Engine | Suite | GC gain | Arena gain | Guile/Vile GC | Guile/Vile arena |
 |---|---|---:|---:|---:|---:|
@@ -23,11 +27,19 @@ This revision is retained for its interpreted gain, with the native losses below
 | native | runtime | 0.990x | 0.998x | 1.515x | 1.569x |
 | native | all36 | 0.989x | 0.999x | 1.136x | 1.162x |
 
-Interpreted tail-sum improves 6.23x with GC and 6.29x with arenas; the numeric loop inside call/cc escape improves 5.86x and 5.60x. Higher-order, list-building and string-building losses from the rejected 390 trial are gone. No interpreted workload/collector loses more than 5%.
+Interpreted tail-sum improves 6.23x with GC and 6.29x with arenas; the numeric loop
+inside call/cc escape improves 5.86x and 5.60x. Higher-order, list-building and
+string-building losses from the rejected 390 trial are gone. No interpreted
+workload/collector loses more than 5%.
 
-Native GC loses 1.1% overall. Its list-map and string-scan workloads lose 8.8% and 9.7%, respectively. These losses remain in every aggregate; native pure-kernel decisions and hit/deopt counts are unchanged. Further investigation is required before attributing the losses to a particular layout or compiler effect.
+Native GC loses 1.1% overall. Its list-map and string-scan workloads lose 8.8% and 9.7%,
+respectively. These losses remain in every aggregate; native pure-kernel decisions and
+hit/deopt counts are unchanged. Further investigation is required before attributing the
+losses to a particular layout or compiler effect.
 
-95% paired-round percentile bootstrap intervals use 2,000 deterministic resamples within each fixed workload (seed 390031). They estimate observed process variation, not performance on unseen programs. Primary medians and weights are unchanged.
+95% paired-round percentile bootstrap intervals use 2,000 deterministic resamples within
+each fixed workload (seed 390031). They estimate observed process variation, not
+performance on unseen programs. Primary medians and weights are unchanged.
 
 | Engine | GC gain interval | Arena gain interval | Guile/Vile GC interval | Guile/Vile arena interval |
 |---|---:|---:|---:|---:|
@@ -126,4 +138,8 @@ Native GC loses 1.1% overall. Its list-map and string-scan workloads lose 8.8% a
 | values-consumer-1k | 0.001549 | 0.001556 | 0.004417 | 0.996x | 1.000x |
 | vector-update-2k | 0.059372 | 0.062012 | 0.016250 | 0.957x | 1.004x |
 
-Build: `vile-resume.k_7mt74r`. Final verification: `vile-resume.8rrdw3_g`. Preparation/measurement: `vile-resume.754ci7js`. Recovery: `validation/interpreter-entry391/`. All raw samples, scaling, first-call/process observations, caches, frozen inputs, source/compiler/binary hashes and logs remain available.
+Build: `vile-resume.k_7mt74r`. Final verification: `vile-resume.8rrdw3_g`.
+Preparation/measurement: `vile-resume.754ci7js`. Recovery:
+`validation/interpreter-entry391/`. All raw samples, scaling, first-call/process
+observations, caches, frozen inputs, source/compiler/binary hashes and logs remain
+available.

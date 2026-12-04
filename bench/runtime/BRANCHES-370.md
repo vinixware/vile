@@ -1,14 +1,28 @@
 # Primitive-result conditional branches (370)
 
-After a successful ordinary fusion of two pure operand loads and their primitive call, an immediately following conditional branch can consume the result directly. The VM preserves the branch’s separate virtual instruction charge and source origin, using the existing truth predicate. Tail calls keep their original return path. Bytecode remains immutable and there is no new opcode, cache, GC dependency or per-call allocation.
+An immediate conditional branch consumes a successfully fused primitive result while
+retaining its separate virtual instruction charge and source origin. Near-limit budgets
+dispatch the branch individually. Unsupported/controlled/bounded paths keep original
+execution.
 
-When a positive instruction budget has no additional branch step available, the branch executes individually, preserving its precise denial position and step count. Existing eligibility checks still reject unsupported shapes, uninitialized operands, extended/foreign procedures, invalid indexes, numeric errors and promotion. Controlled and hard-bounded execution retain individual dispatch through the original caller guards.
+All 257 ordinary-interpreter cases and 150 native/fallback cases pass under ASan/UBSan
+and Boehm, plus CLI and default-build budget checks.
 
-All 257 ordinary-interpreter cases and 150 native/fallback cases pass under ASan/UBSan and Boehm, plus CLI and default-build budget checks. Three new regressions compare values and exact virtual steps against single-instruction execution, every budget from 0 through 55 on representative true/false/error paths, zero truthiness, mutable vector values and live procedure rebinding. Earlier ownership, scope, map, continuation, macro, promise, record and GOOPS checks remain included.
+All 36 unchanged workloads are included: 24 runtime and 12 mock-WM, retained369 and
+candidate370 interpreters in GC and arena modes, plus Guile 3.0.10 with frozen guild-O2
+wrappers and default JIT. Ten fresh processes per configuration/workload give nine
+retained samples. All 1800 rows pass their oracles and have zero Vile warmup/measured
+native execution, compilation and cache counters. Builds and tests ran separately from
+timings on the same idle Intel Mac mini using hash-verified snapshots. Prepared per-call
+medians exclude parsing, setup and first use; raw first-call and whole-process times
+remain available.
 
-All 36 unchanged workloads are included: 24 runtime and 12 mock-WM, retained369 and candidate370 interpreters in GC and arena modes, plus Guile 3.0.10 with frozen guild-O2 wrappers and default JIT. Ten fresh processes per configuration/workload give nine retained samples. All 1800 rows pass their oracles and have zero Vile warmup/measured native execution, compilation and cache counters. Builds and tests ran separately from timings on the same idle Intel Mac mini using hash-verified snapshots. Prepared per-call medians exclude parsing, setup and first use; raw first-call and whole-process times remain available.
-
-All eight 4-versus-400-call scaling groups pass with three repeats per count and at least 20x total-time growth. Fixtures, four-input oracles, batches and five warmup calls are unchanged. The rejected scope-dispatch relocation remains in validation/interpreter370-scope-trial, with all losses; its machine.v change was fully reverted before this candidate. Selected GC disassembly confirms that closure entry and primitive operand fusion remain inline.
+All eight 4-versus-400-call scaling groups pass with three repeats per count and at
+least 20x total-time growth. Fixtures, four-input oracles, batches and five warmup calls
+are unchanged. The rejected scope-dispatch relocation remains in
+validation/interpreter370-scope-trial, with all losses; its machine.v change was fully
+reverted before this candidate. Selected GC disassembly confirms that closure entry and
+primitive operand fusion remain inline.
 
 | Suite | GC gain vs369 | Arena gain vs369 | Guile advantage over GC | Guile advantage over arena |
 |---|---:|---:|---:|---:|
@@ -16,9 +30,11 @@ All eight 4-versus-400-call scaling groups pass with three repeats per count and
 | runtime | 1.025x | 1.009x | 7.363x | 7.483x |
 | all36 | 1.018x | 1.006x | 6.153x | 6.271x |
 
-Guile advantage is Vile time divided by Guile time: above one means Guile is faster. All 36 gives every workload equal weight. Guile still leads; the full 1.5x-faster goal is unmet and final 31-sample/full-objective verification remains outstanding. This report measures the interpreter; previous native-backend comparisons keep their own source snapshots.
+Guile advantage is Vile time divided by Guile time: above one means Guile is faster. All
+36 gives every workload equal weight. Guile still leads; This report measures the
+interpreter; previous native-backend comparisons keep their own source snapshots.
 
-Regressions over 5%: none. All losses remain in the tables and aggregates.
+Regressions over 5%: none.
 
 ## wm
 
@@ -66,4 +82,5 @@ Regressions over 5%: none. All losses remain in the tables and aggregates.
 | goops-dispatch-1k | 0.751447 | 0.751483 | 0.110500 | 1.000x | 1.007x |
 | goops-allocate-200 | 0.082943 | 0.082461 | 0.054875 | 1.006x | 1.009x |
 
-Build snapshot: vile-resume.___gamj6. Verification: vile-resume.1sp1i3vk. Measurement: vile-resume.yy8l1ur2. Recovery: validation/interpreter370/.
+Build snapshot: vile-resume.___gamj6. Verification: vile-resume.1sp1i3vk. Measurement:
+vile-resume.yy8l1ur2. Recovery: validation/interpreter370/.

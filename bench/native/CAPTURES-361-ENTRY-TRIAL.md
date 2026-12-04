@@ -1,27 +1,32 @@
 # Staged scalar captures: initial entry policy (361 trial)
 
-Measured trial: the initial policy slowed dynamic-wind by 30.4% under GC and 23.8% with arenas. A cost check for tiny straight-line captured mutator roots is being qualified before retention. The original data and losses remain here and in validation/captures361-entry-trial/.
+Rejected entry-policy trial. Staged scalar capture updates preserve commit/rollback, but
+tiny straight-line mutator roots slow dynamic-wind by 30.4% with GC and 23.8% with
+arenas. The [final policy](CAPTURES-361.md) leaves those roots in the VM.
 
-Existing scalar captured bindings can be updated inside native graphs. Reads and writes that share a lexical cell use one staged value. Each entry checks alias relationships involving writable cells, including same-code closures that change environments or sharing. Plans retain selectors and alias indices; borrowed environment handles are cleared after the synchronous entry.
+All 84 cases passed under AddressSanitizer/UndefinedBehaviorSanitizer and Boehm, with
+the default-build budget test and both CLI functions.
 
-Captured VM cells remain unchanged during native execution. The finish callback validates every pending scalar and the return value before committing any captured cell. Failure restores journaled vector writes, discards staged captures, and replays the original VM once. Procedure, borrowed-vector and private-pair publication through captured bindings stays on the VM path. No per-operation closure, environment, map or heap allocation, or new GC dependency, was introduced.
+All 1,800 comparison results passed on the same idle Intel i3 Mac mini: 36 workloads × 5
+configurations × 10 fresh processes, nine retained. Configurations are retained360 and
+new361, each with arena/Boehm, plus Guile 3.0.10. One locked serial job ran from
+hash-verified snapshots, separately from builds/tests. The 144 native cache-population
+observations are separate; all 1,440 native comparison processes compiled zero sources.
+Setup and first use are excluded from prepared medians; raw first-call and process times
+remain available. The unchanged Guile guild-O2 wrappers use default JIT.
 
-Vile bare-name expressions now support their existing scalar-value or implicit zero-argument-call behavior in native graphs. Tail calls keep their context, including implicit calls inside non-tail binding helpers and unbounded zero-argument self loops. The original VM bytecode and shared language semantics remain intact.
-
-All 84 cases passed under AddressSanitizer/UndefinedBehaviorSanitizer and Boehm, with the default-build budget test and both CLI functions. Coverage includes 4,096-iteration captured-counter and Vile implicit-tail loops in one native entry; alias changes between same-code providers; shared cells at different lexical depths; scalar types; errors/overflow after capture and vector writes; unsupported stores; continuation replay; and cleanup of borrowed environment references. The sanitizer run reuses 21 successful cases only after verifying identical runtime, compiler and test hashes; the corrected 63-case group was rerun, and all 84 Boehm cases ran on the final snapshot. Reuse proofs and original logs are archived.
-
-All 1,800 comparison results passed on the same idle Intel i3 Mac mini: 36 workloads × 5 configurations × 10 fresh processes, nine retained. Configurations are retained360 and new361, each with arena/Boehm, plus Guile 3.0.10. One locked serial job ran from hash-verified snapshots, separately from builds/tests. The 144 native cache-population observations are separate; all 1,440 native comparison processes compiled zero sources. Setup and first use are excluded from prepared medians; raw first-call and process times remain available. The unchanged Guile guild-O2 wrappers use default JIT. All 36 cases and their seed oracles remain included.
-
-All 22 scaling groups passed 4 versus 400 calls, three repetitions per count, requiring total-time ratios above 20. Recovery journals preserve completed samples in the same source/cache context.
+All 22 scaling groups passed 4 versus 400 calls, three repetitions per count, requiring
+total-time ratios above 20.
 
 | Suite | GC gain vs360 | Arena gain vs360 | Guile/new GC | Guile/new arena |
 |---|---:|---:|---:|---:|
 | wm | 1.009× | 1.011× | 0.336× | 0.316× |
 | numeric | 1.217× | 1.227× | 0.550× | 0.549× |
 
-Guile/Vile ratios above one favor Vile. The full requested 1.5× advantage remains unproven; the final 31-sample and full-objective gates are outstanding.
+Guile/Vile ratios above one favor Vile.
 
-Regressions over 5% against360: `dynamic-wind-200` (gc, 30.4% slower), `dynamic-wind-200` (arena, 23.8% slower). All losses remain in the tables and aggregates.
+Regressions over 5% against360: `dynamic-wind-200` (gc, 30.4% slower),
+`dynamic-wind-200` (arena, 23.8% slower).
 
 ## wm
 
@@ -69,4 +74,6 @@ Regressions over 5% against360: `dynamic-wind-200` (gc, 30.4% slower), `dynamic-
 | goops-dispatch-1k | 0.790 | 0.787 | 0.110 | 1.005× | 0.990× |
 | goops-allocate-200 | 0.113 | 0.113 | 0.055 | 1.002× | 0.997× |
 
-Build snapshot: `vile-resume.357xk8cv`. Verification snapshot: `vile-resume.fudhrvn7`. Measurement snapshot: `vile-resume.0gwqx0bh`. Recovery archive: `validation/captures361/`.
+Build snapshot: `vile-resume.357xk8cv`. Verification snapshot: `vile-resume.fudhrvn7`.
+Measurement snapshot: `vile-resume.0gwqx0bh`. Recovery archive:
+`validation/captures361/`.

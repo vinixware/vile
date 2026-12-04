@@ -1,14 +1,23 @@
 # Native entry fixed-array bounds (388)
 
-Targeted fixed-array accesses in native entry use the capacities already proved by graph/layout admission: eight arguments, 32 providers and 1024 captures. The writable-capture helper loads a checked lexical cell into a local before storing it in fixed storage. Dynamic VM array access, ownership/provider/binding guards, capture alias validation, transaction commit/rollback and cleanup remain in place. No function-wide unchecked-array annotation, new allocation, persistent environment reference, ABI change or compiler/standard-library edit is added.
+Native entry uses fixed-array bounds already proved at admission: eight arguments, 32
+providers, and 1,024 captures. Dynamic VM accesses/guards remain checked. Ordinary
+runtime source and its [387 measurement](FRAMES-387.md) are unchanged.
 
-Four new boundary tests pass on the unchanged 387 baseline and candidate under sanitizer and Boehm: 8/9 arguments, 32/33 graph nodes, 1024/1025 capture reads and full-prefix cleanup, plus the highest writable capture index 1023 with post-scope GC observation. Oversized graphs/inputs preserve the full VM path. This performance-only change claims no functional baseline failure. Candidate validation passes all 234 native cases per mode, two CLI cases and the default-build budget check; per-group raw logs and hashes are retained.
+Four new boundary tests pass on the unchanged 387 baseline and candidate under sanitizer
+and Boehm: 8/9 arguments, 32/33 graph nodes, 1024/1025 capture reads and full-prefix
+cleanup, plus the highest writable capture index 1023 with post-scope GC observation.
 
-Only native-gated production files change. Ordinary runtime source is identical to retained 387; its existing [interpreted comparison](FRAMES-387.md) remains the latest ordinary result. No new ordinary speedup or repeated ordinary full gate is claimed. Actual kept C and assembly for both native production drivers remove fixed-index calls from entry and capture preparation while preserving dynamic access and allocation calls.
-
-The native comparison keeps all 24 runtime and 12 mock-WM workloads, both collectors, frozen four-input oracles, batches, five warmups, guild-O2/default-JIT Guile 3.0.10 wrappers, and 31 retained samples after excluding sample zero. The uniform sample count was declared before this candidate was timed because earlier closure results were bimodal. All 5,760 observations have correct results. The 144 cold preparations run separately; measured/warmup compilation is zero. All 46 scaling groups pass 4 versus 400 calls with three repeats and at least 20x growth. All 2,304 before/after native hit/deopt pairs match. Builds, tests, preparation and timings run serially from hash-verified snapshots under the shared Mac lock, with idle checks before timings. R7RS first-use measurements remain separate.
-
-Ratios above one favor candidate or Vile respectively. Suite aggregates are equal-weight geometric means. All workloads and losses remain included. This candidate is retained after the complete comparison and verification. The full 1.5x goal remains unmet; this result is below that threshold.
+The native comparison keeps all 24 runtime and 12 mock-WM workloads, both collectors,
+frozen four-input oracles, batches, five warmups, guild-O2/default-JIT Guile 3.0.10
+wrappers, and 31 retained samples after excluding sample zero. The uniform sample count
+was declared before this candidate was timed because earlier closure results were
+bimodal. All 5,760 observations have correct results. The 144 cold preparations run
+separately; measured/warmup compilation is zero. All 46 scaling groups pass 4 versus 400
+calls with three repeats and at least 20x growth. All 2,304 before/after native
+hit/deopt pairs match. Builds, tests, preparation and timings run serially from
+hash-verified snapshots under the shared Mac lock, with idle checks before timings. R7RS
+first-use measurements remain separate.
 
 | Suite | GC gain vs387 | Arena gain vs387 | Guile/Vile GC | Guile/Vile arena |
 |---|---:|---:|---:|---:|
@@ -16,9 +25,14 @@ Ratios above one favor candidate or Vile respectively. Suite aggregates are equa
 | runtime | 1.010x | 1.000x | 1.200x | 1.219x |
 | all36 | 1.008x | 1.007x | 0.974x | 0.983x |
 
-The 95% paired-round bootstrap intervals for all 36 are GC gain 1.001–1.012x, arena gain 1.005–1.010x, Guile/Vile GC 0.968–0.976x and Guile/Vile arena 0.982–0.985x. The analysis uses 2,000 deterministic resamples (seed 388031), pairing variant observations by sample round within each fixed workload. It estimates observed process variation, not performance on unseen programs; it changes no primary medians or workload weights.
+The 95% paired-round bootstrap intervals for all 36 are GC gain 1.001–1.012x, arena gain
+1.005–1.010x, Guile/Vile GC 0.968–0.976x and Guile/Vile arena 0.982–0.985x. The analysis
+uses 2,000 deterministic resamples (seed 388031), pairing variant observations by sample
+round within each fixed workload. It estimates observed process variation, not
+performance on unseen programs; it changes no primary medians or workload weights.
 
-Regressions above 5%: runtime/bytevector-fill-4k (arena, 1.065x elapsed); runtime/string-scan-4k (arena, 1.057x elapsed). All remain included.
+Regressions above 5%: runtime/bytevector-fill-4k (arena, 1.065x elapsed);
+runtime/string-scan-4k (arena, 1.057x elapsed).
 
 ## wm
 
@@ -66,4 +80,6 @@ Regressions above 5%: runtime/bytevector-fill-4k (arena, 1.065x elapsed); runtim
 | goops-dispatch-1k | 0.783753 | 0.779560 | 0.110375 | 1.005x | 1.002x |
 | goops-allocate-200 | 0.086039 | 0.085572 | 0.054875 | 1.005x | 1.004x |
 
-Build: `vile-resume.igmxkl1a`. Verification: `vile-resume.mrgoum3z`. Measurement/preparation: `vile-resume.abyhvanl`. Baseline: `vile-resume.klwkt2yn/frame387/native`.
+Build: `vile-resume.igmxkl1a`. Verification: `vile-resume.mrgoum3z`.
+Measurement/preparation: `vile-resume.abyhvanl`. Baseline:
+`vile-resume.klwkt2yn/frame387/native`.

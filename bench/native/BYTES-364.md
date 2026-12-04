@@ -1,25 +1,28 @@
 # Native borrowed bytevectors (364)
 
-Native graphs can read bytevector length and unsigned bytes, and update existing bytevectors through the existing host callback. Readonly flags, argument counts, exact integer indexes, bounds and byte ranges remain checked. Borrowed handles retain their original identity and readonly flags when returned or stored in vectors. Nested vector reads and changing globals/captures refresh live handles.
+Native bytevector length/read/write operations reuse the vector transaction journal.
+Vector and byte writes share 1,024 destinations; failure restores both before replay.
+Byte values, full-width indexes, readonly flags, and ownership remain checked.
 
-Byte and vector writes share the existing bounded first-touch journal: 1,024 changed cells and the same 2,048 reusable epoch buckets. Negative journal indexes identify byte cells; ordinary vector indexes remain unchanged. Original owner handles remain on the C stack through commit or rollback and are cleared afterward. Overflow, unsupported stores and exhaustion restore both sequence kinds and discard staged scalar captures before VM replay. There is no per-byte allocation, new GC dependency or larger fixed journal. Raw byte indexing preserves full host offsets; generated C never assumes the VM bytevector layout.
+All 1,800 comparison results passed on the same idle Intel i3 Mac mini: 36 unchanged
+workloads × five configurations × ten fresh processes, nine retained. Configurations are
+retained363 and new364 with arena/Boehm, plus Guile 3.0.10 with unchanged guild-O2
+wrappers and default JIT. One locked serial job ran from hash-verified snapshots,
+separately from builds/tests. All 144 cache-population observations are separate; all
+1,440 native comparison processes compiled zero sources. Prepared medians exclude setup
+and first use; raw first-call and whole-process times remain available.
 
-The host-only pair-import marker moved outside the new bytevector handle range. Existing pair imports and vector reads of pair values retain their previous behavior. Byte-only graphs keep integer specialization; ordinary vector graphs retain mixed arithmetic. Native function signatures and value layouts remain unchanged, and the optional backend introduces no VM operation or language change.
-
-The original bytevector regression fails retained363 and passes in one native entry. All 129 native tests passed freshly under ASan/UBSan and Boehm, alongside both production builds, CLI tests and the default-build budget check. New cases cover repeated writes, 1,024/1,025-cell limits, mixed byte/vector capacity and rollback, scalar capture speculation, owner collection, readonly values, wrong types/ranges, primitive rebinding, nested handles, publication, Vile syntax and instruction budgets. A virtual mapping verifies reads, writes and rollback above 2 GiB while touching only a few pages.
-
-All 1,800 comparison results passed on the same idle Intel i3 Mac mini: 36 unchanged workloads × five configurations × ten fresh processes, nine retained. Configurations are retained363 and new364 with arena/Boehm, plus Guile 3.0.10 with unchanged guild-O2 wrappers and default JIT. One locked serial job ran from hash-verified snapshots, separately from builds/tests. All 144 cache-population observations are separate; all 1,440 native comparison processes compiled zero sources. Prepared medians exclude setup and first use; raw first-call and whole-process times remain available. All cases, oracles and losses are included.
-
-All 30 scaling groups passed 4 versus 400 calls, three repetitions per count, requiring total-time ratios above 20 and zero native compilations. Completed samples are journaled in the same source/cache context.
+All 30 scaling groups passed 4 versus 400 calls, three repetitions per count, requiring
+total-time ratios above 20 and zero native compilations.
 
 | Suite | GC gain vs363 | Arena gain vs363 | Guile/new GC | Guile/new arena |
 |---|---:|---:|---:|---:|
 | wm | 1.001× | 1.002× | 0.439× | 0.419× |
 | numeric | 1.126× | 1.118× | 0.728× | 0.736× |
 
-Guile/Vile ratios above one favor Vile. The requested full 1.5× advantage remains unproven; the final 31-sample and full-objective gates are outstanding.
+Guile/Vile ratios above one favor Vile.
 
-Regressions over 5% against363: none. All losses remain in the tables and aggregates.
+Regressions over 5% against363: none.
 
 ## wm
 
@@ -67,4 +70,5 @@ Regressions over 5% against363: none. All losses remain in the tables and aggreg
 | goops-dispatch-1k | 0.783381 | 0.780350 | 0.110375 | 1.004× | 1.002× |
 | goops-allocate-200 | 0.113744 | 0.113446 | 0.055125 | 1.003× | 0.998× |
 
-Build: `vile-resume.7vutnmfm`. Verification: `vile-resume.v7ss7056`. Measurement: `vile-resume.jxyoyis1`. Recovery: `validation/bytes364/`.
+Build: `vile-resume.7vutnmfm`. Verification: `vile-resume.v7ss7056`. Measurement:
+`vile-resume.jxyoyis1`. Recovery: `validation/bytes364/`.

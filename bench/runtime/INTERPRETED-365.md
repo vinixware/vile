@@ -1,8 +1,17 @@
 # Interpreted Vile versus Guile 3: one pass (365)
 
-One fresh process per workload/configuration on the idle Intel Mac mini: all 24 runtime and 12 mock-WM workloads, interpreted Vile with Boehm and arena allocation, and Guile 3.0.10. Both Vile drivers were built without vile_native; all measured and warmup native-entry and compilation counters are zero. Frozen four-input workloads, checked oracles, batch counts and five warmup calls are unchanged. Guile uses the existing guild-O2 wrappers and default JIT. Builds and timing ran separately under the shared serial validation lock from hash-verified snapshots.
+One fresh process per workload/configuration compares interpreted Vile with arena/Boehm
+and Guile 3.0.10 across 36 workloads. This single pass has no repeated-process
+uncertainty estimate. Vile is built without native support; native counters are zero.
+Here ratios are Vile/Guile: below one favors Vile.
 
-This is a requested single pass, with no repeated-process uncertainty estimate. Prepared per-call times exclude parsing, setup and first use; first-call and whole-process timings remain in the raw data. All cases are included with equal weights in geometric means. Ratios below one favor Vile; above one mean Guile is faster.
+One fresh process per workload/configuration on the idle Intel Mac mini: all 24 runtime
+and 12 mock-WM workloads, interpreted Vile with Boehm and arena allocation, and Guile
+3.0.10. Both Vile drivers were built without vile_native; all measured and warmup
+native-entry and compilation counters are zero. Frozen four-input workloads, checked
+oracles, batch counts and five warmup calls are unchanged. Guile uses the existing
+guild-O2 wrappers and default JIT. Builds and timing ran separately under the shared
+serial validation lock from hash-verified snapshots.
 
 | Suite | Vile GC / Guile | Vile arena / Guile | GC wins | Arena wins |
 |---|---:|---:|---:|---:|

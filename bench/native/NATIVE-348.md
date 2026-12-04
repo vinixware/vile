@@ -1,18 +1,31 @@
 # Native integer arithmetic 348 — retained
 
-Native GC Vile is **1.211× faster overall** than backend345 on the same 24 varying-input workloads, using an equally weighted geometric mean. Native arena improves 1.211×. Guile/native GC is 0.265×, so Guile remains **3.77× faster overall**. Native GC wins 7/24 cases. The 1.5× overall goal is not achieved.
+Checked n-ary integer arithmetic/comparisons and division families improve native-GC
+aggregate performance 1.211× over 345 across 24 workloads. Guile remains 3.77× faster
+overall. Overflow, unsupported types, and division errors replay in the VM.
 
-The backend admits quotient/remainder/modulo and supports zero/unary/n-ary checked integer arithmetic plus n-ary comparisons. The existing two-argument integer emission remains unchanged. It validates all argument tags before early comparison results, handles INT64_MIN/-1 without C undefined behavior, and replays through the VM for division errors, unsupported types and overflow promotion. No new allocation or GC dependency was added.
+The backend admits quotient/remainder/modulo and supports zero/unary/n-ary checked
+integer arithmetic plus n-ary comparisons. The existing two-argument integer emission
+remains unchanged. It validates all argument tags before early comparison results,
+handles INT64_MIN/-1 without C undefined behavior, and replays through the VM for
+division errors, unsupported types and overflow promotion.
 
-All 26 focused cases passed ASan/UBSan (including generated native libraries) and Boehm. New coverage includes 167 native sign/boundary division cases compared against the VM, zero/unary/n-ary operations, numeric promotion, arity/type errors and division by zero. Existing owner/binding/capture/control/cleanup tests still pass.
+All 26 focused cases passed ASan/UBSan (including generated native libraries) and Boehm.
 
-Nine measured process samples plus one excluded warm process per workload/configuration; all 1,200 result checks passed (1,080 measured rows). Five contemporaneous configurations: prior native arena/GC, new native arena/GC, and Guile 3.0.10 (-O2, default JIT). The unchanged ordinary interpreter variants remain in the separate [suite-v3 baseline](RESULTS.md).
+Nine measured process samples plus one excluded warm process per workload/configuration;
+all 1,200 result checks passed (1,080 measured rows). Five contemporaneous
+configurations: prior native arena/GC, new native arena/GC, and Guile 3.0.10 (-O2,
+default JIT). The unchanged ordinary interpreter variants remain in the separate
+[suite-v3 baseline](RESULTS.md).
 
-Twelve scaling groups cover the four original kernels, higher-order calls and the division workload in both new native configurations. Three repeats compare 4 versus 400 calls: 100× more calls takes 82.4–102.2× more time. No optimized-away batch is used for the speed claim.
+Twelve scaling groups cover the four original kernels, higher-order calls and the
+division workload in both new native configurations. Three repeats compare 4 versus 400
+calls: 100× more calls takes 82.4–102.2× more time. No optimized-away batch is used for
+the speed claim.
 
-All runs use the same idle Mac mini and verified compiler, immutable source snapshots, a single shared Mac lock, VJOBS=1, VFLAGS=-no-parallel and MAKEFLAGS=-j1. Correctness/build jobs completed before measurement; scaling was a separate idle job. Completed groups are resumable. No subagents or Linux compiler jobs were used.
-
-Prepared microseconds per checked invocation; IQR is inclusive 25th–75th percentile. Guile/new above 1 favors Vile. First-use compilation is excluded here and disclosed below.
+Prepared microseconds per checked invocation; IQR is inclusive 25th–75th percentile.
+Guile/new above 1 favors Vile. First-use compilation is excluded here and disclosed
+below.
 
 | Workload | Prior native GC us | New native arena us | New native GC us [IQR] | Guile us | Guile/new GC |
 |---|---:|---:|---:|---:|---:|
@@ -41,7 +54,11 @@ Prepared microseconds per checked invocation; IQR is inclusive 25th–75th perce
 | goops-dispatch-1k | 788.228 | 783.118 | 791.061 [789.976, 793.116] | 109.125 | 0.138× |
 | goops-allocate-200 | 115.386 | 125.874 | 114.815 [114.625, 115.201] | 55.000 | 0.479× |
 
-The division workload improves 87.8× over the prior native mode and 9.3× over Guile after preparation. The first-call cost is substantial: 392.1 ms versus 1.68 ms previously. Whole-process medians are 404.8 ms versus 39.1 ms for Guile. Short-lived runs therefore regress until compilation can be reused; prepared throughput is not an end-to-end latency win.
+The division workload improves 87.8× over the prior native mode and 9.3× over Guile
+after preparation. The first-call cost is substantial: 392.1 ms versus 1.68 ms
+previously. Whole-process medians are 404.8 ms versus 39.1 ms for Guile. Short-lived
+runs therefore regress until compilation can be reused; prepared throughput is not an
+end-to-end latency win.
 
 | Workload | New native GC first ms | Guile first ms | New native GC process ms | Guile process ms |
 |---|---:|---:|---:|---:|
@@ -70,4 +87,7 @@ The division workload improves 87.8× over the prior native mode and 9.3× over 
 | goops-dispatch-1k | 1.436 | 0.195 | 23.972 | 50.520 |
 | goops-allocate-200 | 0.223 | 0.109 | 14.771 | 50.464 |
 
-Qualification/build snapshot: `vile-resume.kbyve6wv`. Timing snapshot: `vile-resume.509qjv64`. Scaling snapshot: `vile-resume.4_n0bruc`. Exact source/compiler/binary hashes, raw rows, build commands, regression logs, idle records and the focused patch are archived in recovery `validation/performance348`. Nine samples support this step; completion requires broader final verification and the full declared comparison.
+Qualification/build snapshot: `vile-resume.kbyve6wv`. Timing snapshot:
+`vile-resume.509qjv64`. Scaling snapshot: `vile-resume.4_n0bruc`. Exact
+source/compiler/binary hashes, raw rows, build commands, regression logs, idle records
+and the focused patch are archived in recovery `validation/performance348`.

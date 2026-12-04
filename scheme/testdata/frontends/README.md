@@ -1,33 +1,20 @@
-# Shared frontend fixtures
+# Frontend fixtures
 
-Each `.scm` / `.vile` pair is independently written and has one explicit `.out`
-oracle. `scheme/alt_extensions_conformance_test.v` runs both files through the
-public file API, including extension-based frontend selection. These fixtures
-exercise the single shared dialect; they are not standards profiles.
+Each independently written `.scm` / `.vile` pair has one `.out` oracle.
+`scheme/alt_extensions_conformance_test.v` runs both through the public file API,
+including extension detection.
 
-* `values`: R7RS multiple-value bindings, zero/rest formals, simultaneous versus
-  sequential scope, internal definition collection, and bounded tail calls.
-* `records`: R7RS records plus selected R6RS inheritance/protocol syntax,
-  prefixed auxiliary keywords, and hygienic private shorthand helpers.
-* `libraries`: R7RS-small declarations and import transformations, reexported
-  locations, imported macro literal identity, feature queries, and environments.
-* `macros`: R7RS `syntax-rules` custom ellipses, fixed suffixes, vector/improper
-  patterns, lexical hygiene, and discarded executable operands.
-* `control`: R7RS parameters, multiple values, lazy forcing, `case-lambda`,
-  `case` receivers, `letrec*`, `when`, and `unless`.
-* `selected`: selected bytevector and pure transcoder libraries, enumeration
-  syntax, Unicode hashtable callbacks, sorting, normalization, and large exact
-  integers. Every collection uses unversioned R7RS-small imports.
-* `loops`: optional `break`, `continue`, and `return`, hygienic discarded macro
-  operands, evaluated vector literals, captured per-iteration body locals, and
-  lexical shadowing of imported control keywords.
+| Pair | Coverage |
+|---|---|
+| `values` | Multiple-value forms, rest/zero formals, scope, tail calls |
+| `records` | R7RS records, R6RS inheritance/protocols, hygiene |
+| `libraries` | Imports, reexports, macro identity, features, environments |
+| `macros` | Custom ellipses, fixed suffixes, vectors/improper patterns, hygiene |
+| `control` | Parameters, lazy forcing, `case-lambda`, receivers, `letrec*` |
+| `selected` | Bytevectors/transcoders, enums, hashtables, sorting, Unicode, bignums |
+| `loops` | Break/continue/return, vector literals, per-iteration locals, shadowing |
+| `dispatch` | GOOPS primitive aliases, numeric domains, effective methods |
+| `inherited-print` | Inherited shared slots and class printers |
 
-The V tests additionally cover cross-frontend mutation and calls, multishot
-continuations, captured binding freshness, native reentry under a parameter
-extent, GC retention, malformed/incomplete input, and located semantic errors.
-No runtime representation or dispatch changes are needed for this coverage.
-
-The dispatch pair exercises GOOPS primitive aliases, native numeric domains, and
-explicit effective-method construction through the same library exports.
-The inherited-print pair writes a shared slot through the parent and child,
-then checks the text emitted by the child's class printer.
+V tests also cover cross-frontend calls/mutation, multishot continuations,
+reentrant hosts, GC retention, malformed/incomplete input, and error locations.
