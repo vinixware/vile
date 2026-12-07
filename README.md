@@ -8,6 +8,14 @@ The language builds on R5RS with selected R6RS and R7RS features: hygienic and
 procedural macros, continuations, exact arithmetic, libraries, Unicode, and GOOPS.
 See [language support](CHECKLIST.md) for what is implemented and what remains.
 
+<p>
+  <a href="https://github.com/vinixware"><img src="https://divio.city/banners/vinixware.png" width="88" height="31"></a>
+  <a href="https://vlang.io/"><img src="https://divio.city/banners/v.png" width="88" height="31"></a>
+  <a href="https://vlang.io/"><img src="https://divio.city/banners/libcbusters.png" width="88" height="31"></a>
+  <a href="https://www.scheme.org/"><img src="https://divio.city/banners/scheme.png" width="88" height="31"></a>
+  <img src="https://divio.city/banners/enbyfurry.png" width="88" height="31">
+</p>
+
 ## Build and run
 
 Vile currently requires a V toolchain with `strings.Buffer`, scoped arena
