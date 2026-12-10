@@ -104,7 +104,8 @@ fn bytevector_unicode_decode(value Value, bits int, initial_little bool, mandato
 		length += count
 		characters++
 	}
-	mut output := strings.new_buffer(length)
+	mut output := strings.new_builder(length)
+	defer { unsafe { output.free() } }
 	cursor.offset = start
 	mut scalar := [5]u8{}
 	for {
@@ -112,7 +113,7 @@ fn bytevector_unicode_decode(value Value, bits int, initial_little bool, mandato
 		fragment := unsafe { utf32_to_str_no_malloc(u32(ch), mut &scalar[0]) }
 		output.write_string(fragment)
 	}
-	return owned_string(output.take_string(), characters)
+	return owned_string(output.str(), characters)
 }
 
 fn bytevector_unicode_codec(args []Value, name string, bits int, encode bool) !Value {

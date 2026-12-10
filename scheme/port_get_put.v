@@ -1,7 +1,7 @@
 module scheme
 
 import encoding.utf8
-import strings
+import math
 
 // The R6 names use port-first arguments and start/count ranges. They share the
 // existing text/binary port implementation; none builds a second argument array.
@@ -155,17 +155,34 @@ pub fn (mut vm VM) read_string_into(value Value, target Value, start int, count 
 	}
 	_, first_width := port.peek_character()!
 	if first_width == 0 { return eof_value() }
-	mut out := strings.new_buffer(snapshot.len)
-	defer { unsafe { out.free() } }
-	out.write_string(text_view(snapshot, 0, first))
+	// Own the final string allocation throughout the read. An input port may
+	// return wider characters than the ones this range originally contained.
+	mut capacity := snapshot.len
+	mut out := unsafe { malloc_noscan(capacity + 1) }
+	mut published := false
+	defer {
+		if !published { unsafe { free(out) } }
+	}
+	unsafe { vmemcpy(out, snapshot.str, first) }
+	mut written := first
 	mut copied := 0
 	for copied < count {
 		_, width := port.peek_character()!
 		if width == 0 { break }
-		if width > max_int - 1 - out.len() {
+		if width > max_int - 1 - written {
 			return failure('string length exceeds supported range')
 		}
-		unsafe { out.write_ptr(&u8(port.buffer.data) + port.position, width) }
+		if written + width > capacity {
+			next := if capacity <= (max_int - 1) / 2 {
+				math.max(capacity * 2, written + width)
+			} else {
+				written + width
+			}
+			out = unsafe { realloc_data(out, capacity + 1, next + 1) }
+			capacity = next
+		}
+		unsafe { vmemcpy(out + written, &u8(port.buffer.data) + port.position, width) }
+		written += width
 		port.position += width
 		copied++
 	}
@@ -174,12 +191,18 @@ pub fn (mut vm VM) read_string_into(value Value, target Value, start int, count 
 		_, width := utf8.decode_rune_at(snapshot, suffix)
 		suffix += width
 	}
-	if snapshot.len - suffix > max_int - 1 - out.len() {
+	if snapshot.len - suffix > max_int - 1 - written {
 		return failure('string length exceeds supported range')
 	}
-	out.write_string(text_view(snapshot, suffix, snapshot.len))
 	if data.revision != revision { return failure('string target changed during input') }
-	data.value = out.take_string()
+	length := written + (snapshot.len - suffix)
+	if length > capacity { out = unsafe { realloc_data(out, capacity + 1, length + 1) } }
+	unsafe {
+		vmemcpy(out + written, snapshot.str + suffix, snapshot.len - suffix)
+		out[length] = 0
+		data.value = out.vstring_with_len(length)
+	}
+	published = true
 	data.revision++
 	return integer(copied)
 }

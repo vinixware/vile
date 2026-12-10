@@ -255,9 +255,10 @@ fn data_call(p Primitive, args []Value, name string) !Value {
 			return boolean(false)
 		}
 		.string_chars {
-			mut out := strings.new_buffer(args.len)
+			mut out := strings.new_builder(args.len)
+			defer { unsafe { out.free() } }
 			for value in args { out.write_string(value.as_character()!.str()) }
-			return owned_string(out.take_string(), args.len)
+			return owned_string(out.str(), args.len)
 		}
 		.make_string {
 			ch := if args.len == 2 { args[1].as_character()! } else { rune(` `) }
@@ -307,13 +308,14 @@ fn data_call(p Primitive, args []Value, name string) !Value {
 		.list_to_string {
 			count := args[0].list_length()!
 			mut current := args[0]
-			mut out := strings.new_buffer(count)
+			mut out := strings.new_builder(count)
+			defer { unsafe { out.free() } }
 			for _ in 0 .. count {
 				pair := current.pair_pointer()
 				out.write_string(pair.car.as_character()!.str())
 				current = pair.cdr
 			}
-			return owned_string(out.take_string(), count)
+			return owned_string(out.str(), count)
 		}
 		.vector_set {
 			args[0].require_mutable(.vector)!
@@ -445,11 +447,12 @@ fn replace_character(mut target StringData, index i64, ch rune) ! {
 	// Keep the old buffer rooted until the builder copies both borrowed ranges.
 	prefix := text_view(old, 0, start)
 	suffix := text_view(old, end, old.len)
-	mut out := strings.new_buffer(old.len - width + replacement.len)
+	mut out := strings.new_builder(old.len - width + replacement.len)
+	defer { unsafe { out.free() } }
 	out.write_string(prefix)
 	out.write_string(replacement)
 	out.write_string(suffix)
-	target.value = out.take_string()
+	target.value = out.str()
 }
 
 fn overwrite_owned_text(target &StringData, start int, replacement string) {

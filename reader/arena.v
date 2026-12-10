@@ -267,7 +267,8 @@ pub fn (a &DatumArena) string_value(id NodeId) !string {
 			return decoded_source(a.source, start, end, i)
 		}
 	}
-	mut out := strings.new_buffer(end - start)
+	mut out := strings.new_builder(end - start)
+	defer { unsafe { out.free() } }
 	mut run := start
 	for {
 		append_source(mut out, a.source, run, i)
@@ -280,7 +281,7 @@ pub fn (a &DatumArena) string_value(id NodeId) !string {
 			break
 		}
 	}
-	return out.take_string()
+	return out.str()
 }
 
 // character_value decodes a lexer-validated named character or UTF-8 scalar.
@@ -376,7 +377,7 @@ fn abbreviation_name(kind Abbreviation) string {
 	}
 }
 
-fn write_symbol(mut out strings.Buffer, source string, n Cell) {
+fn write_symbol(mut out strings.Builder, source string, n Cell) {
 	if n.abbreviation != .none {
 		out.write_string(abbreviation_name(n.abbreviation))
 		return
@@ -393,19 +394,19 @@ fn write_symbol(mut out strings.Buffer, source string, n Cell) {
 }
 
 // first was found by the caller; do not repeat case detection or kind checks.
-fn write_folded_symbol(mut out strings.Buffer, source string, n Cell, first int) {
-	start := out.len()
+fn write_folded_symbol(mut out strings.Builder, source string, n Cell, first int) {
+	start := out.len
 	append_source(mut out, source, n.start, n.end)
 	for i := first; i < n.end; i++ {
 		c := source[i]
 		if c >= `A` && c <= `Z` {
-			unsafe { out.set_byte_unchecked(start + i - n.start, c + 32) }
+			out[start + i - n.start] = c + 32
 		}
 	}
 }
 
 @[inline]
-fn append_source(mut out strings.Buffer, source string, start int, end int) {
+fn append_source(mut out strings.Builder, source string, start int, end int) {
 	if end - start <= 4 {
 		for i := start; i < end; i++ {
 			out.write_u8(source[i])

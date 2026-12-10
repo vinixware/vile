@@ -423,7 +423,8 @@ fn transcode_bytes(bytes []u8, codec CodecKind, eol EolStyle, mode ErrorHandling
 		characters++
 	}
 	if length == 0 { return owned_string('', 0) }
-	mut output := strings.new_buffer(length)
+	mut output := strings.new_builder(length)
+	defer { unsafe { output.free() } }
 	input.position = 0
 	cursor = TranscoderDecoder{ eol: eol, mode: mode, decoder: CodecDecoder{ codec: codec } }
 	mut scalar := [5]u8{}
@@ -433,5 +434,5 @@ fn transcode_bytes(bytes []u8, codec CodecKind, eol EolStyle, mode ErrorHandling
 		fragment := unsafe { utf32_to_str_no_malloc(u32(step.scalar), mut &scalar[0]) }
 		output.write_string(fragment)
 	}
-	return owned_string(output.take_string(), characters)
+	return owned_string(output.str(), characters)
 }

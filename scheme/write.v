@@ -18,7 +18,7 @@ pub fn display(value Value) !string {
 // Fixed bytevector storage stays live while Buffer grows. Emit decimal digits
 // directly, without per-byte strings, integer boxes, or temporary value arrays.
 @[direct_array_access]
-fn write_bytevector_literal(mut out strings.Buffer, bytes []u8) {
+fn write_bytevector_literal(mut out strings.Builder, bytes []u8) {
 	out.write_string('#u8(')
 	for i in 0 .. bytes.len {
 		byte := bytes[i]
@@ -36,14 +36,14 @@ fn format_unshared(value Value, display_mode bool) !string {
 }
 
 fn format_unshared_parts(value Value, display_mode bool, mut scalar ScalarPrintState) !string {
-	mut out := strings.new_buffer(64)
+	mut out := strings.new_builder(64)
 	defer { unsafe { out.free() } }
 	mut active := map[voidptr]bool{}
 	write_value(mut out, value, 0, mut active, mut scalar, display_mode)!
-	return out.take_string()
+	return out.str()
 }
 
-fn write_value(mut out strings.Buffer, value Value, depth int, mut active map[voidptr]bool, mut scalar ScalarPrintState, display_mode bool) ! {
+fn write_value(mut out strings.Builder, value Value, depth int, mut active map[voidptr]bool, mut scalar ScalarPrintState, display_mode bool) ! {
 	if depth > 512 { return failure('value printing nesting limit exceeded') }
 	if !isnil(scalar.plan) && goops_primitive_object(value) {
 		callback := if scalar.plan.generic.tag == .procedure {
@@ -52,7 +52,7 @@ fn write_value(mut out strings.Buffer, value Value, depth int, mut active map[vo
 			scalar.plan.vm.goops_class_for(value)!.printer
 		}
 		if callback.is_callable() {
-			if out.len() != 0 { scalar.plan.parts << custom_immutable_text(out.take_string()) }
+			if out.len != 0 { scalar.plan.parts << custom_immutable_text(out.str()) }
 			scalar.plan.parts << callback
 			scalar.plan.parts << value
 			return
@@ -304,15 +304,16 @@ fn format_shared(value Value, display_mode bool) !string {
 fn format_shared_parts(value Value, display_mode bool, mut scalar ScalarPrintState) !string {
 	mut nodes := map[voidptr]PrintNode{}
 	scan_print_graph(value, 0, mut nodes)!
-	mut out := strings.new_buffer(64)
+	mut out := strings.new_builder(64)
+	defer { unsafe { out.free() } }
 	mut serial := PrintSerial{}
 	// Scalar formatting shares the existing writer; it does not use this map.
 	mut unused := map[voidptr]bool{}
 	write_labeled(mut out, value, 0, mut nodes, mut serial, mut unused, mut scalar, display_mode)!
-	return out.take_string()
+	return out.str()
 }
 
-fn write_labeled(mut out strings.Buffer, value Value, depth int, mut nodes map[voidptr]PrintNode, mut serial PrintSerial, mut unused map[voidptr]bool, mut scalar ScalarPrintState, display_mode bool) ! {
+fn write_labeled(mut out strings.Builder, value Value, depth int, mut nodes map[voidptr]PrintNode, mut serial PrintSerial, mut unused map[voidptr]bool, mut scalar ScalarPrintState, display_mode bool) ! {
 	if depth > 512 { return failure('value printing nesting limit exceeded') }
 	if value.tag !in [.pair, .vector, .string, .bytevector] {
 		write_value(mut out, value, depth, mut unused, mut scalar, display_mode)!

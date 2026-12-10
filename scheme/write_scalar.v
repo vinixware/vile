@@ -42,7 +42,7 @@ fn symbol_print_flags(text string) (bool, bool) {
 	return bare || text in ['+', '-', '...'], preserve
 }
 
-fn print_hex_scalar(mut out strings.Buffer, value u32) {
+fn print_hex_scalar(mut out strings.Builder, value u32) {
 	mut shift := 20
 	for shift > 0 && (value >> shift) == 0 { shift -= 4 }
 	for shift >= 0 {
@@ -52,7 +52,7 @@ fn print_hex_scalar(mut out strings.Buffer, value u32) {
 	}
 }
 
-fn print_hex_escape(mut out strings.Buffer, value u32) {
+fn print_hex_escape(mut out strings.Builder, value u32) {
 	out.write_string(r'\x')
 	print_hex_scalar(mut out, value)
 	out.write_u8(`;`)
@@ -60,7 +60,7 @@ fn print_hex_escape(mut out strings.Buffer, value u32) {
 
 // Borrow exact runs only until Buffer copies them. In particular, no substring
 // end sentinel, per-character strings, rune arrays, or intermediate copy occurs.
-fn print_quoted_text(mut out strings.Buffer, text string, barred bool) {
+fn print_quoted_text(mut out strings.Builder, text string, barred bool) {
 	delimiter := if barred { u8(`|`) } else { u8(`"`) }
 	out.write_u8(delimiter)
 	mut offset := 0
@@ -104,14 +104,14 @@ fn print_quoted_text(mut out strings.Buffer, text string, barred bool) {
 }
 
 @[inline]
-fn preserve_symbol_case(mut out strings.Buffer, preserve bool, mut state ScalarPrintState) {
+fn preserve_symbol_case(mut out strings.Builder, preserve bool, mut state ScalarPrintState) {
 	if preserve && !state.preserve_case {
 		out.write_string('#!no-fold-case ')
 		state.preserve_case = true
 	}
 }
 
-fn print_symbol(mut out strings.Buffer, text string, mut state ScalarPrintState, display_mode bool) {
+fn print_symbol(mut out strings.Builder, text string, mut state ScalarPrintState, display_mode bool) {
 	if display_mode {
 		out.write_string(text)
 		return
@@ -121,7 +121,7 @@ fn print_symbol(mut out strings.Buffer, text string, mut state ScalarPrintState,
 	if bare { out.write_string(text) } else { print_quoted_text(mut out, text, true) }
 }
 
-fn print_keyword(mut out strings.Buffer, text string, mut state ScalarPrintState) {
+fn print_keyword(mut out strings.Builder, text string, mut state ScalarPrintState) {
 	bare, preserve := symbol_print_flags(text)
 	// Atmosphere precedes the complete printed atom. Display retains a readable
 	// keyword spelling too, including empty, numeric, and escaped names.
@@ -130,7 +130,7 @@ fn print_keyword(mut out strings.Buffer, text string, mut state ScalarPrintState
 	if bare { out.write_string(text) } else { print_quoted_text(mut out, text, true) }
 }
 
-fn print_character(mut out strings.Buffer, cp rune, display_mode bool) {
+fn print_character(mut out strings.Builder, cp rune, display_mode bool) {
 	if !display_mode {
 		if cp == ` ` {
 			out.write_string(r'#\space')

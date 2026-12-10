@@ -65,10 +65,11 @@ fn (a &DatumArena) write_graph(id NodeId) !string {
 	mut storage := arena.new(chunk_size: 4096)
 	defer { storage.free() }
 	mut graph := scan_print_graph(storage, a, id)
-	mut out := strings.new_buffer(64)
+	mut out := strings.new_builder(64)
+	defer { unsafe { out.free() } }
 	if graph.preserve_case { out.write_string('#!no-fold-case ') }
 	graph.write_node(a, mut out, id, 0)!
-	return out.take_string()
+	return out.str()
 }
 
 fn scan_print_graph(storage arena.Arena, source &DatumArena, id NodeId) ReaderPrintGraph {
@@ -79,7 +80,7 @@ fn scan_print_graph(storage arena.Arena, source &DatumArena, id NodeId) ReaderPr
 	return graph
 }
 
-fn write_decimal_label(mut out strings.Buffer, value int) {
+fn write_decimal_label(mut out strings.Builder, value int) {
 	mut place := 1
 	for value / place >= 10 { place *= 10 }
 	for place > 0 {
@@ -88,7 +89,7 @@ fn write_decimal_label(mut out strings.Buffer, value int) {
 	}
 }
 
-fn (mut graph ReaderPrintGraph) write_node(a &DatumArena, mut out strings.Buffer, raw_id NodeId, depth int) ! {
+fn (mut graph ReaderPrintGraph) write_node(a &DatumArena, mut out strings.Builder, raw_id NodeId, depth int) ! {
 	if depth > max_depth { return error('datum printing nesting limit exceeded') }
 	raw := a.stored(raw_id)
 	id := if raw.kind == .reference { raw.car } else { raw_id }
@@ -155,7 +156,7 @@ fn (mut graph ReaderPrintGraph) write_node(a &DatumArena, mut out strings.Buffer
 	}
 }
 
-fn write_hex_scalar(mut out strings.Buffer, value u32) {
+fn write_hex_scalar(mut out strings.Builder, value u32) {
 	mut shift := 20
 	for shift > 0 && (value >> shift) == 0 { shift -= 4 }
 	for shift >= 0 {
@@ -165,7 +166,7 @@ fn write_hex_scalar(mut out strings.Buffer, value u32) {
 	}
 }
 
-fn write_decoded_symbol(mut out strings.Buffer, source string, n Cell) {
+fn write_decoded_symbol(mut out strings.Builder, source string, n Cell) {
 	if n.abbreviation != .none {
 		out.write_string(abbreviation_name(n.abbreviation))
 		return

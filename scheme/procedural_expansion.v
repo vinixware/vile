@@ -80,7 +80,8 @@ fn syntax_capture_scratch_spelling(wrap &SyntaxWrap, tokens []SyntaxMarkToken, s
 }
 
 fn render_syntax_capture_spelling(wrap &SyntaxWrap, tokens []SyntaxMarkToken) string {
-	mut out := strings.new_buffer(16 + tokens.len * 42)
+	mut out := strings.new_builder(16 + tokens.len * 42)
+	defer { unsafe { out.free() } }
 	out.write_string('\x00~h${syntax_antimark_count(wrap)}:')
 	for i, token in tokens {
 		if i > 0 && token.domain == tokens[i - 1].domain && token.mark == tokens[i - 1].mark {
@@ -88,7 +89,7 @@ fn render_syntax_capture_spelling(wrap &SyntaxWrap, tokens []SyntaxMarkToken) st
 		}
 		out.write_string('${token.domain}.${token.mark};')
 	}
-	return out.take_string()
+	return out.str()
 }
 
 fn (mut b Builder) procedural_transformer_spec(spec reader.NodeId, mut transformer SyntaxTransformer) ! {

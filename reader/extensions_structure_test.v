@@ -93,11 +93,12 @@ fn test_alias_only_cycles_duplicates_and_unresolved_names_fail_without_hanging()
 }
 
 fn test_long_forward_alias_chains_use_iterative_resolution() {
-	mut source := strings.new_buffer(65536)
+	mut source := strings.new_builder(65536)
+	defer { unsafe { source.free() } }
 	source.write_u8(`(`)
 	for i in 0 .. 4095 { source.write_string('#${i}=#${i + 1}# ') }
 	source.write_string('#4095=1 #0#)')
-	d := read_all(source.take_string()) or { panic(err.msg()) }
+	d := read_all(source.str()) or { panic(err.msg()) }
 	items := extension_list_items(&d, d.forms[0])
 	assert items.len == 4097
 	assert d.arena.canonical_id(items[0]) or { panic(err.msg()) } == d.arena.canonical_id(items.last()) or { panic(err.msg()) }

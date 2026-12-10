@@ -63,8 +63,8 @@ fn copy_string_range(args []Value) !Value {
 	return owned_string(text_view(text.value, first, last).clone(), end - start)
 }
 
-// Callers supply validated Unicode scalars. Reserve the exact UTF-8 length and
-// transfer Buffer's allocation, avoiding Builder growth and its final copy.
+// Callers supply validated Unicode scalars. Reserve space for their bytes
+// and the terminator appended by Builder.str().
 fn encode_characters(chars []rune) !Value {
 	if chars.len > (max_int - 1) / 4 { return failure('string length exceeds supported range') }
 	mut bytes := 0
@@ -79,15 +79,10 @@ fn encode_characters(chars []rune) !Value {
 			4
 		}
 	}
-	mut out := strings.new_buffer(bytes)
-	mut buffer := [5]u8{}
-	for ch in chars {
-		// The fragment borrows this stack buffer only until write_string has
-		// copied it. Its explicit length preserves embedded NUL characters.
-		fragment := unsafe { utf32_to_str_no_malloc(u32(ch), mut &buffer[0]) }
-		out.write_string(fragment)
-	}
-	return owned_string(out.take_string(), chars.len)
+	mut out := strings.new_builder(bytes + 1)
+	defer { unsafe { out.free() } }
+	out.write_runes(chars)
+	return owned_string(out.str(), chars.len)
 }
 
 fn fill_string_range(args []Value) !Value {
@@ -119,11 +114,12 @@ fn fill_string_range(args []Value) !Value {
 	retained := text.value.len - (last - first)
 	if width > max_int - retained { return failure('string length exceeds supported range') }
 	old := text.value
-	mut out := strings.new_buffer(retained + width)
+	mut out := strings.new_builder(retained + width)
+	defer { unsafe { out.free() } }
 	out.write_string(text_view(old, 0, first))
 	for _ in 0 .. count { out.write_string(encoded) }
 	out.write_string(text_view(old, last, old.len))
-	text.value = out.take_string()
+	text.value = out.str()
 	text.revision++
 	return unspecified()
 }
@@ -151,11 +147,12 @@ fn copy_string_into(args []Value) !Value {
 	old := target.value
 	retained := old.len - (to_last - to_first)
 	if bytes > max_int - retained { return failure('string length exceeds supported range') }
-	mut out := strings.new_buffer(retained + bytes)
+	mut out := strings.new_builder(retained + bytes)
+	defer { unsafe { out.free() } }
 	out.write_string(text_view(old, 0, to_first))
 	out.write_string(text_view(source.value, first, last))
 	out.write_string(text_view(old, to_last, old.len))
-	target.value = out.take_string()
+	target.value = out.str()
 	target.revision++
 	return unspecified()
 }

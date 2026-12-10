@@ -2,7 +2,6 @@ module scheme
 
 import arena
 import encoding.utf8
-import strings
 
 enum UnicodeTransform {
 	upper
@@ -72,9 +71,7 @@ fn unicode_finish_transform(value Value, bytes &u8, length int, characters int) 
 	if length == original.len && C.vile_unicode17_equal(bytes, original.str, length) != 0 {
 		return value
 	}
-	mut output := strings.new_buffer(length)
-	unsafe { output.write_ptr(bytes, length) }
-	return owned_string(output.take_string(), characters)
+	return owned_string(unsafe { tos(bytes, length).clone() }, characters)
 }
 
 fn unicode_transform_value(value Value, operation UnicodeTransform) !Value {
@@ -105,9 +102,7 @@ fn unicode_transform_input(value Value, input string, operation UnicodeTransform
 				return value
 			}
 			characters := C.vile_unicode17_length(&small[0], written)
-			mut output := strings.new_buffer(int(written))
-			for i in 0 .. int(written) { output.write_u8(small[i]) }
-			return owned_string(output.take_string(), int(characters))
+			return owned_string(unsafe { tos(&small[0], int(written)).clone() }, int(characters))
 		}
 		mut storage, mut temporary := unicode_temp_bytes(int(needed) + 1)
 		defer { storage.free() }
@@ -135,9 +130,7 @@ fn unicode_transform_input(value Value, input string, operation UnicodeTransform
 		if written == original.len && C.vile_unicode17_equal(unsafe { &u8(&small[0]) }, original.str, written) != 0 {
 			return value
 		}
-		mut output := strings.new_buffer(int(written))
-		for i in 0 .. int(written) { output.write_u8(unsafe { (&u8(&small[0]))[i] }) }
-		return owned_string(output.take_string(), int(characters))
+		return owned_string(unsafe { tos(&u8(&small[0]), int(written)).clone() }, int(characters))
 	}
 	mut storage, mut temporary := unicode_temp_words(int(needed) + 1)
 	defer { storage.free() }

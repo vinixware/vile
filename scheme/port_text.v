@@ -131,7 +131,8 @@ fn (mut vm VM) read_port_text(value Value, count int) !Value {
 		port.busy = false
 		port.release_large_frame()
 	}
-	mut out := strings.new_buffer(0)
+	mut out := strings.new_builder(0)
+	defer { unsafe { out.free() } }
 	mut length := 0
 	for count < 0 || length < count {
 		ch, width := port.peek_character()!
@@ -152,14 +153,14 @@ fn (mut vm VM) read_port_text(value Value, count int) !Value {
 			}
 			break
 		}
-		if width > max_int - 1 - out.len() {
+		if width > max_int - 1 - out.len {
 			return failure('string length exceeds supported range')
 		}
 		unsafe { out.write_ptr(&u8(port.buffer.data) + port.position, width) }
 		port.position += width
 		length++
 	}
-	return owned_string(out.take_string(), length)
+	return owned_string(out.str(), length)
 }
 
 pub fn (mut vm VM) flush_output_port(value Value) ! {

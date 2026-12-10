@@ -138,11 +138,12 @@ fn complex_notation(value Value, radix int) !string {
 	if r.len > max_int - digits.len - prefix.len - 2 {
 		return failure('numeric output exceeds supported size')
 	}
-	mut out := strings.new_buffer(r.len + digits.len + prefix.len + 2)
+	mut out := strings.new_builder(r.len + digits.len + prefix.len + 2)
+	defer { unsafe { out.free() } }
 	out.write_string(prefix)
 	out.write_string(r)
 	out.write_u8(if negative { `-` } else { `+` })
 	out.write_string(digits)
 	out.write_u8(`i`)
-	return out.take_string()
+	return out.str()
 }

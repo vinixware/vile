@@ -67,11 +67,12 @@ fn number_notation(value Value, radix int) !string {
 			if n.len > max_int - d.len - 1 {
 				return failure('numeric output exceeds supported size')
 			}
-			mut out := strings.new_buffer(n.len + d.len + 1)
+			mut out := strings.new_builder(n.len + d.len + 1)
+			defer { unsafe { out.free() } }
 			out.write_string(n)
 			out.write_u8(`/`)
 			out.write_string(d)
-			return out.take_string()
+			return out.str()
 		}
 		.rational {
 			fraction := value.rational_pointer()
@@ -79,11 +80,12 @@ fn number_notation(value Value, radix int) !string {
 			mut denominator := [66]u8{}
 			n := integer_digits(fraction.numerator, radix, mut numerator)
 			d := integer_digits(fraction.denominator, radix, mut denominator)
-			mut out := strings.new_buffer(131 - n - d)
+			mut out := strings.new_builder(131 - n - d)
+			defer { unsafe { out.free() } }
 			out.write_string(unsafe { tos(&numerator[n], 65 - n) })
 			out.write_u8(`/`)
 			out.write_string(unsafe { tos(&denominator[d], 65 - d) })
-			return out.take_string()
+			return out.str()
 		}
 		.real {
 			x := value.floating()
@@ -143,11 +145,12 @@ fn real_notation(value f64) string {
 	if value == 0 { return text.clone() }
 	if text.contains('.') { return text }
 	position := text.index('e') or { return text + '.0' }
-	mut out := strings.new_buffer(text.len + 2)
+	mut out := strings.new_builder(text.len + 2)
+	defer { unsafe { out.free() } }
 	out.write_string(text_view(text, 0, position))
 	out.write_string('.0')
 	out.write_string(text_view(text, position, text.len))
-	return out.take_string()
+	return out.str()
 }
 
 fn binary_real_notation(value f64, radix int) string {
@@ -176,7 +179,8 @@ fn binary_real_notation(value f64, radix int) string {
 	} else {
 		0
 	}
-	mut out := strings.new_buffer(capacity)
+	mut out := strings.new_builder(capacity)
+	defer { unsafe { out.free() } }
 	out.write_string('#i')
 	if bits >> 63 != 0 { out.write_u8(`-`) }
 	write_shifted_notation(mut out, mantissa, if shift > 0 { shift } else { 0 }, group)
@@ -184,10 +188,10 @@ fn binary_real_notation(value f64, radix int) string {
 		out.write_u8(`/`)
 		write_shifted_notation(mut out, 1, -shift, group)
 	}
-	return out.take_string()
+	return out.str()
 }
 
-fn write_shifted_notation(mut out strings.Buffer, mantissa u64, shift int, group int) {
+fn write_shifted_notation(mut out strings.Builder, mantissa u64, shift int, group int) {
 	width := if mantissa == 0 { 1 } else { 64 - bitops.leading_zeros_64(mantissa) }
 	// These are decoded float significands (at most 53 bits), so the residual
 	// shift by at most three bits fits u64. Emit whole zero groups in blocks.
@@ -333,11 +337,12 @@ fn parse_decimal_number(body string, exact bool) !Value {
 		if order < -324 { return real(signed_zero(negative)) }
 		if significant <= 18 {
 			canonical := if end < body.len && (body[end] | 0x20) != `e` {
-				mut out := strings.new_buffer(body.len)
+				mut out := strings.new_builder(body.len)
+				defer { unsafe { out.free() } }
 				out.write_string(number_view(body, 0, end))
 				out.write_u8(`e`)
 				out.write_string(number_view(body, end + 1, body.len))
-				out.take_string()
+				out.str()
 			} else {
 				body
 			}
@@ -345,10 +350,11 @@ fn parse_decimal_number(body string, exact bool) !Value {
 		}
 	}
 	if last - first > max_int - 2 { return failure('numeric literal exceeds supported size') }
-	mut out := strings.new_buffer(last - first + 2)
+	mut out := strings.new_builder(last - first + 2)
+	defer { unsafe { out.free() } }
 	if negative { out.write_u8(`-`) }
 	for i in first .. last + 1 { if body[i] != `.` { out.write_u8(body[i]) } }
-	digits := out.take_string()
+	digits := out.str()
 	scale := checked_subtract(i64(fractional - trailing), i64(exponent)) or { return failure('numeric literal exceeds supported conversion scale') }
 	if exact && scale >= -18 && scale <= 18 {
 		if n := exact_component(digits, 10) {

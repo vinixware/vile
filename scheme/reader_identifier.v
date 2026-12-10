@@ -29,7 +29,8 @@ fn binding_diagnostic_name(key string) string {
 	name := external_identifier_spelling(key)
 	bare, _ := symbol_print_flags(name)
 	if bare { return name }
-	mut out := strings.new_buffer(32)
+	mut out := strings.new_builder(32)
+	defer { unsafe { out.free() } }
 	print_quoted_text(mut out, name, true)
-	return out.take_string()
+	return out.str()
 }

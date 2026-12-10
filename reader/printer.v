@@ -25,15 +25,16 @@ pub fn (a &DatumArena) write(id NodeId) !string {
 	} else {
 		length
 	}
-	mut out := strings.new_buffer(capacity)
+	mut out := strings.new_builder(capacity)
+	defer { unsafe { out.free() } }
 	a.write_node(mut out, id)
-	return out.take_string()
+	return out.str()
 }
 
 // The arena is private, immutable after parsing, acyclic and depth-checked by
 // the reader. Public write validates its root once; inner links need no fallible
 // dispatch or per-node depth/result machinery.
-fn (a &DatumArena) write_node(mut out strings.Buffer, id NodeId) {
+fn (a &DatumArena) write_node(mut out strings.Builder, id NodeId) {
 	n := a.stored(id)
 	match n.kind {
 		.empty_list { out.write_string('()') }

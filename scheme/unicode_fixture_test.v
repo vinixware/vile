@@ -18,7 +18,8 @@ struct UnicodeScalarHashes {
 }
 
 fn unicode_hex_text(codes string) !string {
-	mut result := strings.new_buffer(codes.len)
+	mut result := strings.new_builder(codes.len)
+	defer { unsafe { result.free() } }
 	for field in codes.split(' ') {
 		if field == '' { continue }
 		cp := strconv.parse_uint(field, 16, 32)!
@@ -26,7 +27,7 @@ fn unicode_hex_text(codes string) !string {
 		length := C.vile_unicode17_encode(i32(cp), &encoded[0])
 		unsafe { result.write_ptr(&encoded[0], int(length)) }
 	}
-	return result.take_string()
+	return result.str()
 }
 
 fn unicode_normalization_row(region &arena.Arena, line string) ! {
@@ -75,12 +76,13 @@ fn test_complete_official_unicode17_normalization_conformance() {
 fn unicode_word_break_row(region &arena.Arena, line string) ! {
 	region.push()
 	defer { region.pop() }
-	mut text := strings.new_buffer(line.len)
+	mut text := strings.new_builder(line.len)
+	defer { unsafe { text.free() } }
 	mut expected := []int{}
 	for field in line.split(' ') {
 		if field == '' || field == '×' { continue }
 		if field == '÷' {
-			expected << text.len()
+			expected << text.len
 			continue
 		}
 		cp := strconv.parse_uint(field, 16, 32)!
@@ -88,7 +90,7 @@ fn unicode_word_break_row(region &arena.Arena, line string) ! {
 		length := C.vile_unicode17_encode(i32(cp), &encoded[0])
 		unsafe { text.write_ptr(&encoded[0], int(length)) }
 	}
-	input := text.take_string()
+	input := text.str()
 	mut offset, mut index := 0, 1
 	for offset < input.len {
 		width := C.vile_unicode17_word_break(unsafe { input.str + offset }, input.len - offset)

@@ -65,11 +65,12 @@ fn test_graph_writer_keeps_ordinary_ascii_output_exact_and_flat_tail_space_bound
 }
 
 fn test_graph_writer_rejects_deep_forward_graphs_with_a_live_error() {
-	mut source := strings.new_buffer(32768)
+	mut source := strings.new_builder(32768)
+	defer { unsafe { source.free() } }
 	source.write_u8(`(`)
 	for i in 0 .. 1024 { source.write_string('#${i}=#(#${i + 1}#) ') }
 	source.write_string('#1024=0)')
-	d := read_all(source.take_string()) or { panic(err.msg()) }
+	d := read_all(source.str()) or { panic(err.msg()) }
 	if _ := d.arena.write(d.forms[0]) {
 		assert false
 	} else {

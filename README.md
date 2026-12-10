@@ -18,10 +18,8 @@ See [language support](CHECKLIST.md) for what is implemented and what remains.
 
 ## Build and run
 
-Vile currently requires a V toolchain with `strings.Buffer`, scoped arena
-allocation (including `arena.Allocator.run`), and `GCWeakReference` for Boehm
-builds. A stock V release may lack these APIs; use a compiler and standard
-library containing those additions.
+Use a V toolchain whose standard library provides scoped arena allocation,
+including `arena.Allocator.run`. Boehm builds also require `GCWeakReference`.
 
 ```sh
 v -cc gcc -prod -o vile main.v

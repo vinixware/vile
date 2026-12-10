@@ -66,6 +66,16 @@ fn test_get_string_into_zero_eof_invalid_ranges_and_literals_do_not_change_targe
 	assert target.as_string() or { panic(err.msg()) } == 'AXYD'
 }
 
+fn test_get_string_into_grows_for_wider_characters_and_retains_the_suffix() {
+	mut vm := new()
+	target := string_value('x123456y')
+	port := vm.open_input_string('😀😀\x00😀😀😀') or { panic(err) }
+	assert (vm.read_string_into(port, target, 1, 6) or { panic(err) }).whole() == 6
+	text := target.text()
+	assert text == 'x😀😀\x00😀😀😀y'
+	assert unsafe { text.str[text.len] } == 0
+}
+
 @[heap]
 struct GetPutMutatingReader {
 	vm &VM

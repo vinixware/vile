@@ -38,7 +38,8 @@ fn (mut vm VM) resolve_library(name LibraryName, caller string, search_root stri
 fn library_path_component(part LibraryNamePart) string {
 	name := part.text
 	if name == '' { return '%00' }
-	mut result := strings.new_buffer(name.len)
+	mut result := strings.new_builder(name.len)
+	defer { unsafe { result.free() } }
 	for i, value in name {
 		if (value >= `a` && value <= `z`) || (value >= `A` && value <= `Z`)
 			|| (value >= `0` && value <= `9` && (i > 0 || part.number)) || value in [
@@ -52,7 +53,7 @@ fn library_path_component(part LibraryNamePart) string {
 			result.write_u8('0123456789abcdef'[value & 15])
 		}
 	}
-	return result.take_string()
+	return result.str()
 }
 
 fn (mut vm VM) register_library_file(path string) ! {

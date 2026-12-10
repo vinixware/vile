@@ -1,9 +1,7 @@
 module scheme
 
-import strings
-
 // + and string-append share one owned output buffer. Validate and size before
-// allocating; each input is copied once and take_string transfers the buffer.
+// allocating, then copy each input directly into the final string.
 fn append_strings(args []Value) !Value {
 	mut bytes := 0
 	mut characters := 0
@@ -17,7 +15,18 @@ fn append_strings(args []Value) !Value {
 		// Cached scalar counts never exceed their strings' byte lengths.
 		characters += arg.string_pointer().length
 	}
-	mut out := strings.new_buffer(bytes)
-	for arg in args { out.write_string(arg.text()) }
-	return owned_string(out.take_string(), characters)
+	if bytes == 0 { return owned_string('', 0) }
+	// The size check above leaves one byte for the trailing NUL. The new
+	// allocation belongs to the result and cannot overlap any input.
+	unsafe {
+		result := malloc_noscan(bytes + 1)
+		mut offset := 0
+		for arg in args {
+			text := arg.text()
+			vmemcpy(result + offset, text.str, text.len)
+			offset += text.len
+		}
+		result[bytes] = 0
+		return owned_string(result.vstring_with_len(bytes), characters)
+	}
 }

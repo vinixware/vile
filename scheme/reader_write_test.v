@@ -122,7 +122,7 @@ fn test_case_directive_is_emitted_once_through_shared_and_cyclic_output() {
 fn test_prepared_scalar_writing_allocates_only_the_final_output_buffer() {
 	mut region := arena.new()
 	region.push()
-	mut out := strings.new_buffer(512000)
+	mut out := strings.new_builder(512000)
 	before := region.used()
 	for _ in 0 .. 1000 {
 		mut scalar := ScalarPrintState{}
@@ -134,7 +134,7 @@ fn test_prepared_scalar_writing_allocates_only_the_final_output_buffer() {
 		print_character(mut out, rune(0x1f600), false)
 		assert scalar.preserve_case
 	}
-	assert out.len() > 80000
+	assert out.len > 80000
 	assert region.used() == before
 	region.pop()
 	region.free()
